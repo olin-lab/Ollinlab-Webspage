@@ -120,14 +120,9 @@ export async function UseCasesSection() {
           </div>
         )}
          <div className="mt-16 md:mt-20 text-center">
-          <Image 
-            src="https://placehold.co/800x400.png"
-            alt="Illustrative graphic for use cases and workflow automation"
-            width={800}
-            height={400}
-            className="rounded-xl shadow-2xl mx-auto"
-            data-ai-hint="workflow automation"
-          />
+          <p className="text-xl text-foreground/80 font-headline">
+            And many more...
+          </p>
         </div>
       </div>
     </section>
