@@ -15,7 +15,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4">
         <Link href="#home" className="mr-6 flex items-center space-x-2">
-          <span className="font-headline text-2xl font-bold text-primary">Grafalia</span>
+          <span className="font-headline text-2xl font-bold text-primary">Olinlab</span>
         </Link>
         
         <nav className="hidden md:flex gap-6 items-center">
@@ -41,7 +41,7 @@ export function Header() {
             <SheetContent side="right">
               <div className="grid gap-4 py-6">
               <Link href="#home" className="mr-6 flex items-center space-x-2 mb-4">
-                <span className="font-headline text-2xl font-bold text-primary">Grafalia</span>
+                <span className="font-headline text-2xl font-bold text-primary">Olinlab</span>
               </Link>
                 {navItems.map((item) => (
                   <Link

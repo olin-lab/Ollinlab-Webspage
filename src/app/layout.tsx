@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Grafalia Digital Solutions',
-  description: 'Document parsing and data structuring services by Grafalia.',
+  title: 'Olinlab Digital Solutions',
+  description: 'Document parsing and data structuring services by Olinlab.',
 };
 
 export default function RootLayout({

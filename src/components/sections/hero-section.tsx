@@ -12,7 +12,7 @@ export function HeroSection() {
               Unlock Insights from Your Documents
             </h1>
             <p className="text-lg text-foreground/80 mb-8 leading-relaxed">
-              Grafalia Digital Solutions transforms unstructured data into actionable intelligence through advanced document parsing and structuring. We empower your business with clarity and efficiency.
+              Olinlab Digital Solutions transforms unstructured data into actionable intelligence through advanced document parsing and structuring. We empower your business with clarity and efficiency.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-md transition-transform hover:scale-105">

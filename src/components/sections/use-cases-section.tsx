@@ -2,7 +2,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lightbulb, Zap, FileText, Database, Briefcase } from 'lucide-react';
 import Image from 'next/image';
-// Removed: import { getAIUseCases } from '@/app/actions'; 
+
 
 const iconMap: { [key: string]: React.ElementType } = {
   default: Lightbulb,
@@ -51,7 +51,7 @@ export async function UseCasesSection() {
             Transformative Use Cases
           </h2>
           <p className="text-lg text-foreground/80 max-w-2xl mx-auto">
-            Discover how Grafalia's intelligent document processing can revolutionize your operations and unlock new efficiencies.
+            Discover how Olinlab's intelligent document processing can revolutionize your operations and unlock new efficiencies.
           </p>
         </div>
         
