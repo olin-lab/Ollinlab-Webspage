@@ -4,72 +4,72 @@
 
 @layer base {
   :root {
-    --background: 155 15% 90%; /* Very light, desaturated green-gray */
-    --foreground: 155 25% 20%; /* Dark, slightly desaturated green for text */
-    --card: 155 15% 95%; /* Slightly lighter than background, green-tinged */
-    --card-foreground: 155 25% 20%; /* Same as foreground */
-    --popover: 155 15% 95%; /* Same as card */
-    --popover-foreground: 155 25% 20%; /* Same as foreground */
-    --primary: 155 50% 42%; /* Main green */
+    --background: 0 0% 98%; /* Off-white */
+    --foreground: 210 10% 23%; /* Dark cool gray */
+    --card: 0 0% 100%; /* White */
+    --card-foreground: 210 10% 23%; /* Dark cool gray */
+    --popover: 0 0% 100%; /* White */
+    --popover-foreground: 210 10% 23%; /* Dark cool gray */
+    --primary: 140 65% 30%; /* Darker Green */
     --primary-foreground: 0 0% 98%; /* White */
-    --secondary: 155 35% 60%; /* Lighter/softer green */
+    --secondary: 140 45% 50%; /* Muted Green */
     --secondary-foreground: 0 0% 98%; /* White */
-    --muted: 155 15% 85%; /* Slightly darker desaturated green-gray */
-    --muted-foreground: 155 20% 45%; /* Mid-dark desaturated green */
+    --muted: 210 20% 94%; /* Light Gray */
+    --muted-foreground: 210 10% 45%; /* Mid Gray */
     --accent: 30 17% 58%; /* Muted gold #A9927D - KEPT */
     --accent-foreground: 30 20% 15%; /* Dark brown for text on gold - KEPT */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 155 15% 80%; /* Desaturated green-gray border */
-    --input: 155 15% 97%; /* Very light green-tinged for input backgrounds */
+    --border: 210 15% 88%; /* Gray Border */
+    --input: 0 0% 100%; /* White for input backgrounds, uses --border */
     --ring: 30 17% 58%; /* Accent color for rings - KEPT */
-    --chart-1: 155 60% 50%; /* Primary Greenish */
-    --chart-2: 145 45% 40%; /* Darker Green */
-    --chart-3: 165 55% 65%; /* Lighter Green */
-    --chart-4: 30 50% 60%;  /* Gold Accent */
-    --chart-5: 150 30% 75%; /* Very Light Green/Muted */
+    --chart-1: 140 65% 35%; /* Darker Primary Greenish */
+    --chart-2: 140 50% 25%; /* Even Darker Green */
+    --chart-3: 140 50% 45%; /* Mid Dark Green */
+    --chart-4: 30 50% 60%;  /* Gold Accent - KEPT */
+    --chart-5: 140 30% 55%; /* Muted Dark Green */
     --radius: 0.5rem;
-    --sidebar-background: 155 15% 92%;
-    --sidebar-foreground: 155 25% 22%;
-    --sidebar-primary: 155 50% 42%; /* Primary green */
-    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-background: 0 0% 96%; /* Very light gray for sidebar */
+    --sidebar-foreground: 210 10% 25%; /* Dark gray for sidebar text */
+    --sidebar-primary: 140 65% 30%; /* Darker Green */
+    --sidebar-primary-foreground: 0 0% 98%; /* White */
     --sidebar-accent: 30 17% 65%; /* KEPT */
     --sidebar-accent-foreground: 30 20% 15%; /* KEPT */
-    --sidebar-border: 155 15% 82%;
+    --sidebar-border: 210 15% 85%; /* Gray for sidebar border */
     --sidebar-ring: 30 17% 58%; /* KEPT */
   }
   .dark {
-    --background: 155 15% 10%; /* Very dark desaturated green */
-    --foreground: 155 15% 85%; /* Light desaturated green-gray for text */
-    --card: 155 15% 15%; /* Slightly lighter than dark background, green-tinged */
-    --card-foreground: 155 15% 85%; /* Same as dark foreground */
-    --popover: 155 15% 15%; /* Same as dark card */
-    --popover-foreground: 155 15% 85%; /* Same as dark foreground */
-    --primary: 155 55% 65%; /* Lighter, vibrant green for dark mode primary */
-    --primary-foreground: 155 25% 15%; /* Very dark green for text on light primary */
-    --secondary: 155 30% 40%; /* Darker mid-tone green for dark mode secondary */
-    --secondary-foreground: 155 15% 85%; /* Light desaturated green-gray */
-    --muted: 155 15% 20%; /* Darker desaturated green */
-    --muted-foreground: 155 15% 70%; /* Lighter desaturated green-gray */
+    --background: 210 10% 10%; /* Very Dark Blue-Gray */
+    --foreground: 0 0% 95%; /* Light Gray / Off-white */
+    --card: 210 10% 15%; /* Slightly lighter than dark background */
+    --card-foreground: 0 0% 95%; /* Same as dark foreground */
+    --popover: 210 10% 15%; /* Same as dark card */
+    --popover-foreground: 0 0% 95%; /* Same as dark foreground */
+    --primary: 140 60% 45%; /* Darker, vibrant Green for dark mode */
+    --primary-foreground: 0 0% 98%; /* White */
+    --secondary: 140 40% 35%; /* Darker Muted Green */
+    --secondary-foreground: 0 0% 95%; /* Light Gray */
+    --muted: 210 10% 20%; /* Dark Gray */
+    --muted-foreground: 210 10% 65%; /* Lighter Gray */
     --accent: 30 25% 70%; /* Lighter gold for dark mode - KEPT */
     --accent-foreground: 30 17% 15%; /* Dark brown - KEPT */
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 155 15% 25%; /* Dark desaturated green border */
-    --input: 155 15% 18%; /* Slightly lighter than card for inputs, green-tinged */
+    --border: 210 10% 25%; /* Dark Gray Border */
+    --input: 210 10% 18%; /* Slightly lighter than card for inputs */
     --ring: 30 25% 70%; /* Lighter gold for rings - KEPT */
-    --chart-1: 155 65% 60%; /* Primary Greenish - Dark Mode */
-    --chart-2: 145 50% 50%; /* Darker Green - Dark Mode */
-    --chart-3: 165 60% 70%; /* Lighter Green - Dark Mode */
-    --chart-4: 30 60% 75%;  /* Gold Accent - Dark Mode */
-    --chart-5: 150 35% 35%; /* Very Dark/Muted Green */
-    --sidebar-background: 155 15% 12%;
-    --sidebar-foreground: 155 15% 80%;
-    --sidebar-primary: 155 55% 65%; /* Lighter green */
-    --sidebar-primary-foreground: 155 25% 15%;
+    --chart-1: 140 60% 50%; /* Darker Primary Greenish - Dark Mode */
+    --chart-2: 140 50% 40%; /* Darker Green - Dark Mode */
+    --chart-3: 140 55% 60%; /* Lighter of the darks Green - Dark Mode */
+    --chart-4: 30 60% 75%;  /* Gold Accent - Dark Mode - KEPT */
+    --chart-5: 140 35% 25%; /* Very Dark/Muted Green - Dark Mode */
+    --sidebar-background: 210 10% 12%; /* Darker than main BG for sidebar */
+    --sidebar-foreground: 0 0% 90%; /* Light gray for sidebar text */
+    --sidebar-primary: 140 60% 45%; /* Darker Green for dark mode sidebar */
+    --sidebar-primary-foreground: 0 0% 98%; /* White */
     --sidebar-accent: 30 25% 60%; /* KEPT */
     --sidebar-accent-foreground: 30 17% 15%; /* KEPT */
-    --sidebar-border: 155 15% 22%;
+    --sidebar-border: 210 10% 22%; /* Darker gray for sidebar border */
     --sidebar-ring: 30 25% 70%; /* KEPT */
   }
 }
