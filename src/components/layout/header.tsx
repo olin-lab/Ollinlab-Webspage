@@ -28,9 +28,6 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-            <Link href="#contact">Get Started</Link>
-          </Button>
         </nav>
 
         <div className="md:hidden">
@@ -55,9 +52,6 @@ export function Header() {
                     {item.label}
                   </Link>
                 ))}
-                <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground mt-4">
-                  <Link href="#contact">Get Started</Link>
-                </Button>
               </div>
             </SheetContent>
           </Sheet>
