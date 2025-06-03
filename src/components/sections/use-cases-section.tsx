@@ -1,8 +1,8 @@
 
-import { getAIUseCases } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lightbulb, Zap, FileText, Database, Briefcase } from 'lucide-react';
 import Image from 'next/image';
+// Removed: import { getAIUseCases } from '@/app/actions'; 
 
 const iconMap: { [key: string]: React.ElementType } = {
   default: Lightbulb,
@@ -27,18 +27,18 @@ const getIconForUseCase = (title: string): React.ElementType => {
 };
 
 export async function UseCasesSection() {
-  let rawUseCases = await getAIUseCases();
-  
+  // Forcing use of fallback cases as requested
   const fallbackUseCases = [
     "Automated Invoice Processing: Extract key data from invoices to streamline accounts payable.",
     "Legal Document Analysis: Quickly identify and categorize clauses in legal contracts.",
     "Medical Record Structuring: Convert unstructured clinical notes into standardized formats for research and EMR integration.",
   ];
 
-  if (!rawUseCases || rawUseCases.length === 0) {
-    rawUseCases = [...fallbackUseCases];
-  }
-
+  let rawUseCases = [...fallbackUseCases];
+  
+  // This filter is technically not needed if we are only using the hardcoded fallbackUseCases,
+  // as "enhanced data entry automation" is not in the list.
+  // However, it doesn't hurt to keep it for consistency if the AI call is re-enabled later.
   const filteredUseCases = rawUseCases.filter(
     useCase => !useCase.toLowerCase().startsWith("enhanced data entry automation")
   );
