@@ -1,3 +1,4 @@
+
 // src/app/actions.ts
 'use server';
 
@@ -37,7 +38,26 @@ export async function getAIUseCases() {
     const result = await suggestUseCases(input);
     return result.useCaseSuggestions;
   } catch (error) {
-    console.error("Error fetching AI use cases:", error);
+    let errorMessage = "An unknown error occurred while fetching AI use cases.";
+    let errorStack;
+
+    if (error instanceof Error) {
+      errorMessage = error.message;
+      errorStack = error.stack;
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    } else if (typeof error === 'object' && error !== null) {
+      // Attempt to get a message property or stringify
+      errorMessage = (error as {message?: string}).message || JSON.stringify(error);
+    }
+    
+    console.error(
+        "Error fetching AI use cases. Details:",
+        `Message: ${errorMessage}`,
+        errorStack ? `Stack: ${errorStack}` : "No stack available.",
+        "Raw error object:", error
+    );
     return [];
   }
 }
+
