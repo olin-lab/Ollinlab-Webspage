@@ -120,7 +120,7 @@ export async function UseCasesSection() {
           </div>
         )}
          <div className="mt-16 md:mt-20 text-center">
-          <p className="text-xl text-foreground/80 font-headline">
+          <p className="font-headline text-3xl font-bold text-primary">
             And many more...
           </p>
         </div>
