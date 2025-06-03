@@ -56,7 +56,7 @@ export async function UseCasesSection() {
         </div>
         
         {filteredUseCases.length > 0 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-y-12">
             {filteredUseCases.map((useCaseString, index) => {
               const parts = useCaseString.split(':');
               const title = parts[0].trim();
