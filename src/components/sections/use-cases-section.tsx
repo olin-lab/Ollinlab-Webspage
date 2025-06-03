@@ -1,3 +1,4 @@
+
 import { getAIUseCases } from '@/app/actions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Lightbulb, Zap, FileText, Database, Briefcase } from 'lucide-react';
@@ -26,22 +27,26 @@ const getIconForUseCase = (title: string): React.ElementType => {
 };
 
 export async function UseCasesSection() {
-  const useCases = await getAIUseCases();
+  let rawUseCases = await getAIUseCases();
+  
+  const fallbackUseCases = [
+    "Automated Invoice Processing: Extract key data from invoices to streamline accounts payable.",
+    "Legal Document Analysis: Quickly identify and categorize clauses in legal contracts.",
+    "Medical Record Structuring: Convert unstructured clinical notes into standardized formats for research and EMR integration.",
+  ];
 
-  if (!useCases || useCases.length === 0) {
-    // Fallback content if AI fails or returns no suggestions
-    useCases.push(
-      "Automated Invoice Processing: Extract key data from invoices to streamline accounts payable.",
-      "Legal Document Analysis: Quickly identify and categorize clauses in legal contracts.",
-      "Medical Record Structuring: Convert unstructured clinical notes into standardized formats for research and EMR integration.",
-      "Enhanced Data Entry Automation: Minimize manual data entry by automatically parsing information from various forms and documents."
-    );
+  if (!rawUseCases || rawUseCases.length === 0) {
+    rawUseCases = [...fallbackUseCases];
   }
+
+  const filteredUseCases = rawUseCases.filter(
+    useCase => !useCase.toLowerCase().startsWith("enhanced data entry automation")
+  );
   
   return (
     <section id="use-cases" className="py-16 md:py-24 bg-muted/50">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 md:mb-16">
           <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-4">
             Transformative Use Cases
           </h2>
@@ -50,41 +55,77 @@ export async function UseCasesSection() {
           </p>
         </div>
         
-        {useCases.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {useCases.map((useCase, index) => {
-              const IconComponent = getIconForUseCase(useCase);
+        {filteredUseCases.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-12">
+            {filteredUseCases.map((useCaseString, index) => {
+              const parts = useCaseString.split(':');
+              const title = parts[0].trim();
+              const description = parts.slice(1).join(':').trim();
+              const IconComponent = getIconForUseCase(title);
+
               return (
-                <Card key={index} className="bg-card shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                  <CardHeader className="flex-row items-start gap-4 space-y-0 pb-4">
-                    <div className="p-3 rounded-md bg-accent/10">
-                       <IconComponent className="h-6 w-6 text-accent" />
+                <div key={index} className="bg-card p-6 rounded-xl shadow-xl flex flex-col">
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className="p-3 rounded-lg bg-accent/10 shrink-0">
+                      <IconComponent className="h-7 w-7 text-accent" />
                     </div>
-                    <CardTitle className="font-headline text-xl text-primary pt-1.5">
-                      {useCase.split(':')[0]} 
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <p className="text-foreground/70">
-                      {useCase.includes(':') ? useCase.substring(useCase.indexOf(':') + 1).trim() : useCase}
-                    </p>
-                  </CardContent>
-                </Card>
+                    <div>
+                      <h3 className="font-headline text-2xl text-primary">{title}</h3>
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-6 flex-grow">
+                    <Card className="flex flex-col border-border/70">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg font-semibold text-primary/90">Input Document</CardTitle>
+                      </CardHeader>
+                      <CardContent className="flex-grow flex flex-col items-center justify-center p-4">
+                        <Image
+                          src="https://placehold.co/280x180.png"
+                          alt={`Sample input for ${title}`}
+                          width={280}
+                          height={180}
+                          className="rounded-lg shadow-md mb-3 object-cover"
+                          data-ai-hint="document paper"
+                        />
+                        <p className="text-xs text-foreground/60 text-center">
+                          Represents a typical document for {title.toLowerCase()}.
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="flex flex-col border-border/70">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg font-semibold text-primary/90">Structured Output</CardTitle>
+                      </CardHeader>
+                      <CardContent className="flex-grow p-4">
+                        <p className="text-sm text-foreground/80 mb-3">
+                          {description || "Key data is extracted and organized for immediate use and analysis."}
+                        </p>
+                        <div className="bg-muted/60 p-3 rounded-md text-xs h-36 overflow-auto">
+                          <pre className="text-foreground/70 whitespace-pre-wrap" data-ai-hint="json code">
+                            {`{\n  "use_case": "${title}",\n  "status": "Processed",\n  "data_points": [\n    { "field": "Example Field 1", "value": "Parsed Value" },\n    { "field": "Example Field 2", "value": "Another Value" }\n  ],\n  "confidence_score": 0.95\n}`}
+                          </pre>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
               );
             })}
           </div>
         ) : (
-          <div className="text-center text-foreground/70">
+          <div className="text-center text-foreground/70 py-8">
             <p>Currently, there are no use case suggestions available. Please check back later.</p>
           </div>
         )}
-         <div className="mt-16 text-center">
+         <div className="mt-16 md:mt-20 text-center">
           <Image 
             src="https://placehold.co/800x400.png"
-            alt="Illustrative graphic for use cases"
+            alt="Illustrative graphic for use cases and workflow automation"
             width={800}
             height={400}
-            className="rounded-lg shadow-xl mx-auto"
+            className="rounded-xl shadow-2xl mx-auto"
             data-ai-hint="workflow automation"
           />
         </div>
