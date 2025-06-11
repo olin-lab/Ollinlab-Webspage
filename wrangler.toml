@@ -1,8 +1,12 @@
 name = "olinlab"
 compatibility_date = "2024-06-11"
+compatibility_flags = ["nodejs_compat"]
+
+pages_build_output_dir = ".vercel/output/static"
 
 [env.production]
 name = "olinlab"
+compatibility_flags = ["nodejs_compat"]
 
 [[env.production.routes]]
 pattern = "olinlab.com"
