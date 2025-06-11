@@ -1,0 +1,137 @@
+'use client';
+
+import { useState } from 'react';
+import { Header } from '@/components/layout/header';
+import { Footer } from '@/components/layout/footer';
+import { TicketUploader } from '@/components/ticket-analyzer/ticket-uploader';
+import { ProcessingView } from '@/components/ticket-analyzer/processing-view';
+import { SimpleResults } from '@/components/ticket-analyzer/simple-results';
+import { Badge } from '@/components/ui/badge';
+import { Gift, Ticket } from 'lucide-react';
+
+type ProcessingStage = 'upload' | 'processing' | 'results';
+
+interface AnalysisResult {
+  description: string;
+  filename: string;
+}
+
+export default function TicketAnalyzerPage() {
+  const [stage, setStage] = useState<ProcessingStage>('upload');
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+
+  const handleTicketUpload = async (imageFile: File) => {
+    setStage('processing');
+    
+    try {
+      // Call the Python backend API for simple image description
+      const formData = new FormData();
+      formData.append('file', imageFile);
+      
+      const response = await fetch('http://localhost:8000/describe-image', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error(`API Error: ${response.status}`);
+      }
+      
+      const apiResult = await response.json();
+      
+      // Simple response - just store description and filename
+      setAnalysisResult({
+        description: apiResult.description,
+        filename: apiResult.filename
+      });
+      
+      setStage('results');
+      
+    } catch (error) {
+      console.error('Error analyzing ticket:', error);
+      
+      // Simple error response
+      setAnalysisResult({
+        description: `Error processing image: ${error instanceof Error ? error.message : 'Unknown error occurred'}
+
+Please make sure:
+1. The Python backend is running (python api/main.py)
+2. The API is accessible at http://localhost:8000
+3. The image is a valid file`,
+        filename: imageFile.name
+      });
+      
+      setStage('results');
+    }
+  };
+
+  const handleReset = () => {
+    setStage('upload');
+    setAnalysisResult(null);
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
+      <Header />
+      <main className="flex-grow">
+        {/* Hero Section */}
+        <section className="py-12 md:py-16 bg-background border-b">
+          <div className="container mx-auto px-4">
+            <div className="text-center max-w-4xl mx-auto">
+              <Badge variant="secondary" className="mb-4">
+                <Gift className="w-4 h-4 mr-2" />
+                Free AI Tool
+              </Badge>
+              <h1 className="font-headline text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-4 leading-tight">
+                Free Ticket Image Analyzer
+              </h1>
+              <p className="text-lg text-foreground/80 mb-6 leading-relaxed max-w-2xl mx-auto">
+                Upload a screenshot or image of your support ticket and watch our AI extract and structure the text into actionable data.
+                No registration required.
+              </p>
+              <div className="flex items-center justify-center gap-6 text-sm text-foreground/60">
+                <div className="flex items-center">
+                  <Ticket className="w-4 h-4 mr-2" />
+                  Instant Processing
+                </div>
+                <div className="flex items-center">
+                  <Gift className="w-4 h-4 mr-2" />
+                  100% Free
+                </div>
+                <div className="flex items-center">
+                  <span className="w-4 h-4 mr-2 text-green-500">✓</span>
+                  No Registration
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Main App Section */}
+        <section className="py-12 md:py-16">
+          <div className="container mx-auto px-4">
+            <div className="max-w-6xl mx-auto">
+              {stage === 'upload' && (
+                <TicketUploader onUpload={handleTicketUpload} />
+              )}
+              
+              {stage === 'processing' && (
+                <ProcessingView />
+              )}
+              
+              {stage === 'results' && analysisResult && (
+                <SimpleResults 
+                  description={analysisResult.description}
+                  filename={analysisResult.filename}
+                  onReset={handleReset}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+
+      </main>
+      <Footer />
+    </div>
+  );
+}

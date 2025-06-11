@@ -29,9 +29,9 @@ const getIconForUseCase = (title: string): React.ElementType => {
 export async function UseCasesSection() {
   // Forcing use of fallback cases as requested
   const fallbackUseCases = [
-    "Automated Invoice Processing: Extract key data from invoices to streamline accounts payable.",
-    "Legal Document Analysis: Quickly identify and categorize clauses in legal contracts.",
-    "Medical Record Structuring: Convert unstructured clinical notes into standardized formats for research and EMR integration.",
+    "Automated Invoice Processing & OCR: Extract vendor details, amounts, dates, and line items from invoices, receipts, and purchase orders to streamline accounts payable workflows and eliminate manual data entry errors.",
+    "Legal Document Analysis & Contract Processing: Intelligently identify, extract, and categorize key clauses, terms, dates, and obligations from legal contracts, agreements, and compliance documents for faster review and risk assessment.",
+    "Medical Records Processing & Healthcare Data Extraction: Convert unstructured clinical notes, patient records, and medical forms into standardized, searchable formats for EMR integration, research analysis, and regulatory compliance.",
   ];
 
   let rawUseCases = [...fallbackUseCases];
@@ -48,10 +48,10 @@ export async function UseCasesSection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12 md:mb-16">
           <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-4">
-            Transformative Use Cases
+            AI Document Processing Solutions & Use Cases
           </h2>
           <p className="text-lg text-foreground/80 max-w-2xl mx-auto">
-            Discover how Olinlab's intelligent document processing can revolutionize your operations and unlock new efficiencies.
+            Discover how our AI-powered document processing and automated data extraction solutions transform business operations across industries. From invoice processing to legal document analysis, our intelligent OCR technology delivers accurate results.
           </p>
         </div>
         
@@ -89,7 +89,7 @@ export async function UseCasesSection() {
                           data-ai-hint="document paper"
                         />
                         <p className="text-xs text-foreground/60 text-center">
-                          Represents a typical document for {title.toLowerCase()}.
+                          Sample input document for automated {title.toLowerCase()} processing.
                         </p>
                       </CardContent>
                     </Card>
@@ -100,7 +100,7 @@ export async function UseCasesSection() {
                       </CardHeader>
                       <CardContent className="flex-grow p-4">
                         <p className="text-sm text-foreground/80 mb-3">
-                          {description || "Key data is extracted and organized for immediate use and analysis."}
+                          {description || "Structured data automatically extracted and organized for immediate business use and analysis."}
                         </p>
                         <div className="bg-muted/60 p-3 rounded-md text-xs h-36 overflow-auto">
                           <pre className="text-foreground/70 whitespace-pre-wrap" data-ai-hint="json code">
@@ -121,7 +121,10 @@ export async function UseCasesSection() {
         )}
          <div className="mt-16 md:mt-20 text-center">
           <p className="font-headline text-3xl font-bold text-primary">
-            And many more...
+            Custom Document Processing Solutions Available
+          </p>
+          <p className="text-lg text-foreground/80 mt-4 max-w-3xl mx-auto">
+            Need specialized document processing for your industry? Our AI technology adapts to process forms, reports, certificates, insurance claims, financial statements, and any business document type with custom field extraction and validation rules.
           </p>
         </div>
       </div>

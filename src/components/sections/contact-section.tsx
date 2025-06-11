@@ -8,23 +8,23 @@ export function ContactSection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-4">
-            Get in Touch
+            Contact Our AI Document Processing Experts
           </h2>
           <p className="text-lg text-foreground/80 max-w-2xl mx-auto">
-            We're here to answer your questions and help you find the best solution for your data challenges. Reach out to us today.
+            Ready to transform your document processing workflow? Our AI specialists are here to discuss your automation needs, provide custom solutions, and help you implement intelligent data extraction for your business documents.
           </p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-12 items-start">
           <div className="bg-card p-8 rounded-lg shadow-xl">
-            <h3 className="font-headline text-2xl text-primary mb-6">Send us a message</h3>
+            <h3 className="font-headline text-2xl text-primary mb-6">Request AI Document Processing Consultation</h3>
             <ContactForm />
           </div>
           <div className="space-y-8 pt-4">
             <div>
                 <Image
                     src="https://placehold.co/600x350.png"
-                    alt="Contact illustration or office image"
+                    alt="AI document processing consultation and customer support"
                     width={600}
                     height={350}
                     className="rounded-lg shadow-lg mb-8"
@@ -36,8 +36,8 @@ export function ContactSection() {
                  <Mail className="h-6 w-6 text-accent" />
               </div>
               <div>
-                <h4 className="font-headline text-xl text-primary">Email Us</h4>
-                <p className="text-foreground/70">For inquiries and support, email us at:</p>
+                <h4 className="font-headline text-xl text-primary">Email Our Specialists</h4>
+                <p className="text-foreground/70">Get expert advice on AI document processing solutions:</p>
                 <a href="mailto:info@grafalia.com" className="text-accent hover:underline">info@grafalia.com</a>
               </div>
             </div>
@@ -46,8 +46,8 @@ export function ContactSection() {
                 <Phone className="h-6 w-6 text-accent" />
               </div>
               <div>
-                <h4 className="font-headline text-xl text-primary">Call Us</h4>
-                <p className="text-foreground/70">Speak to our team directly:</p>
+                <h4 className="font-headline text-xl text-primary">Speak to Our AI Team</h4>
+                <p className="text-foreground/70">Discuss your document automation needs directly:</p>
                 <a href="tel:+1234567890" className="text-accent hover:underline">+1 (234) 567-890</a>
               </div>
             </div>
@@ -56,7 +56,7 @@ export function ContactSection() {
                 <MapPin className="h-6 w-6 text-accent" />
               </div>
               <div>
-                <h4 className="font-headline text-xl text-primary">Our Office</h4>
+                <h4 className="font-headline text-xl text-primary">AI Processing Center</h4>
                 <p className="text-foreground/70">123 Data Drive, Innovation City, TX 75001</p>
               </div>
             </div>

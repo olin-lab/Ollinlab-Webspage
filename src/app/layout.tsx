@@ -3,8 +3,14 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Olinlab Digital Solutions',
-  description: 'Document parsing and data structuring services by Olinlab.',
+  title: 'AI Document Processing & Data Extraction Services | Olinlab Digital Solutions',
+  description: 'Professional AI-powered document processing, data extraction, and intelligent parsing services. Transform unstructured documents into actionable business insights with automated OCR, invoice processing, and document analysis solutions.',
+  keywords: 'AI document processing, automated data extraction, document parsing, OCR services, invoice processing, intelligent document analysis, data structuring, business document automation',
+  openGraph: {
+    title: 'AI Document Processing & Data Extraction Services | Olinlab Digital Solutions',
+    description: 'Professional AI-powered document processing, data extraction, and intelligent parsing services. Transform unstructured documents into actionable business insights.',
+    type: 'website',
+  },
 };
 
 export default function RootLayout({

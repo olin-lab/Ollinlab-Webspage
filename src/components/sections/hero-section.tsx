@@ -9,24 +9,24 @@ export function HeroSection() {
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div className="animate-fadeInUp">
             <h1 className="font-headline text-4xl md:text-5xl lg:text-6xl font-bold text-primary mb-6 leading-tight">
-              Unlock Insights from Your Documents
+              AI-Powered Document Processing & Data Extraction Services
             </h1>
             <p className="text-lg text-foreground/80 mb-8 leading-relaxed">
-              Olinlab Digital Solutions transforms unstructured data into actionable intelligence through advanced document parsing and structuring. We empower your business with clarity and efficiency.
+              Professional AI document processing solutions that automatically extract, analyze, and structure data from invoices, contracts, forms, and business documents. Streamline your workflow with intelligent OCR technology and automated document analysis that saves time and reduces manual errors.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-md transition-transform hover:scale-105">
-                <Link href="#contact">Request a Demo</Link>
+                <Link href="/ticket-analyzer">Start Free Document Analysis</Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="shadow-md transition-transform hover:scale-105 border-primary text-primary hover:bg-primary/5">
-                 <Link href="#use-cases">Learn More</Link>
+                 <Link href="#use-cases">View Document Processing Solutions</Link>
               </Button>
             </div>
           </div>
           <div className="animate-fadeInUp animation-delay-200">
             <Image
               src="https://placehold.co/600x450.png"
-              alt="Abstract representation of data processing and document structuring"
+              alt="AI document processing and automated data extraction visualization"
               width={600}
               height={450}
               className="rounded-xl shadow-2xl"

@@ -8,12 +8,12 @@ const pricingPlans = [
     name: 'Essential',
     price: '$99',
     period: '/month',
-    description: 'For small businesses and startups getting started with document automation.',
+    description: 'Perfect for small businesses and startups needing reliable AI document processing and automated data extraction services.',
     features: [
-      'Up to 500 documents/month',
-      'Standard parsing models',
-      'Email support',
-      'Basic analytics',
+      'Process up to 500 documents monthly',
+      'Standard AI OCR and data extraction',
+      'Email support and documentation',
+      'Basic processing analytics and reports',
     ],
     cta: 'Choose Essential',
     popular: false,
@@ -22,13 +22,13 @@ const pricingPlans = [
     name: 'Professional',
     price: '$299',
     period: '/month',
-    description: 'For growing businesses needing advanced features and higher volumes.',
+    description: 'Ideal for growing businesses requiring advanced AI document processing, higher volumes, and enhanced data extraction capabilities.',
     features: [
-      'Up to 2,000 documents/month',
-      'Advanced parsing models',
-      'Priority email support',
-      'Detailed analytics & reporting',
-      'API access',
+      'Process up to 2,000 documents monthly',
+      'Advanced AI models and custom field extraction',
+      'Priority support and dedicated assistance',
+      'Comprehensive analytics and detailed reporting',
+      'Full API access for system integration',
     ],
     cta: 'Choose Professional',
     popular: true,
@@ -37,13 +37,13 @@ const pricingPlans = [
     name: 'Enterprise',
     price: 'Custom',
     period: '',
-    description: 'Tailored solutions for large organizations with specific requirements.',
+    description: 'Scalable AI document processing solutions for large organizations with custom requirements and high-volume processing needs.',
     features: [
-      'Unlimited documents',
-      'Custom model development',
-      'Dedicated account manager',
-      'Premium support & SLAs',
-      'On-premise deployment option',
+      'Unlimited document processing capacity',
+      'Custom AI model development and training',
+      'Dedicated account manager and consultation',
+      'Premium support with guaranteed SLAs',
+      'On-premise or private cloud deployment options',
     ],
     cta: 'Contact Sales',
     popular: false,
@@ -56,10 +56,10 @@ export function PricingSection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-4">
-            Flexible Pricing for Every Need
+            AI Document Processing Pricing Plans
           </h2>
           <p className="text-lg text-foreground/80 max-w-2xl mx-auto">
-            Choose the plan that best fits your document processing volume and feature requirements. All plans are designed for scalability and value.
+            Transparent pricing for AI-powered document processing and data extraction services. Choose the plan that matches your business volume and automation needs. All plans include advanced OCR technology and intelligent data structuring.
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export function PricingSection() {
           ))}
         </div>
         <p className="text-center mt-12 text-foreground/70">
-          Need a custom solution or have specific questions? <Link href="#contact" className="text-accent font-medium hover:underline">Contact our team</Link>.
+          Need custom document processing solutions or have specific automation requirements? <Link href="#contact" className="text-accent font-medium hover:underline">Contact our AI document processing specialists</Link>.
         </p>
       </div>
     </section>

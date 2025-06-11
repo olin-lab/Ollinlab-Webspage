@@ -4,17 +4,19 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
 
 const navItems = [
-  { label: 'Home', href: '#home' },
-  { label: 'Use Cases', href: '#use-cases' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/' },
+  { label: 'Free Tools', href: '/ticket-analyzer' },
+  { label: 'AI Services', href: '/ai-services' },
+  { label: 'Use Cases', href: '/#use-cases' },
+  { label: 'Pricing', href: '/#pricing' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4">
-        <Link href="#home" className="mr-6 flex items-center space-x-2">
+        <Link href="/" className="mr-6 flex items-center space-x-2">
           <span className="font-headline text-2xl font-bold text-primary">Olinlab</span>
         </Link>
         
@@ -40,7 +42,7 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="right">
               <div className="grid gap-4 py-6">
-              <Link href="#home" className="mr-6 flex items-center space-x-2 mb-4">
+              <Link href="/" className="mr-6 flex items-center space-x-2 mb-4">
                 <span className="font-headline text-2xl font-bold text-primary">Olinlab</span>
               </Link>
                 {navItems.map((item) => (
