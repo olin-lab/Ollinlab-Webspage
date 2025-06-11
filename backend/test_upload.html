@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gemini Image Description Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+        .upload-area { border: 2px dashed #ccc; padding: 40px; text-align: center; margin: 20px 0; }
+        .upload-area:hover { border-color: #999; }
+        .result { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .loading { color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Gemini Image Description Test</h1>
+    <p>Upload any image and Gemini will describe what it sees!</p>
+    
+    <div class="upload-area" onclick="document.getElementById('file-input').click()">
+        <p>📁 Click here to select an image</p>
+        <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="uploadImage()">
+    </div>
+    
+    <div id="result" class="result" style="display: none;">
+        <h3>📝 Gemini's Description:</h3>
+        <div id="description"></div>
+        <div id="metadata" style="margin-top: 10px; font-size: 12px; color: #666;"></div>
+    </div>
+
+    <script>
+        async function uploadImage() {
+            const fileInput = document.getElementById('file-input');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            const resultDiv = document.getElementById('result');
+            const descriptionDiv = document.getElementById('description');
+            const metadataDiv = document.getElementById('metadata');
+            
+            // Show loading
+            resultDiv.style.display = 'block';
+            descriptionDiv.innerHTML = '<div class="loading">🤖 Gemini is analyzing your image...</div>';
+            metadataDiv.innerHTML = '';
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const response = await fetch('http://localhost:8000/describe-image', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    descriptionDiv.innerHTML = `<p>${result.description}</p>`;
+                    metadataDiv.innerHTML = `File: ${result.filename} (${result.size_mb} MB)`;
+                } else {
+                    descriptionDiv.innerHTML = `<p style="color: red;">Error: ${result.message || 'Unknown error'}</p>`;
+                }
+                
+            } catch (error) {
+                descriptionDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
