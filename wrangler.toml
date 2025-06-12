@@ -8,10 +8,3 @@ pages_build_output_dir = ".vercel/output/static"
 name = "olinlab"
 compatibility_flags = ["nodejs_compat"]
 
-[[env.production.routes]]
-pattern = "olinlab.com"
-custom_domain = true
-
-[[env.production.routes]]
-pattern = "www.olinlab.com"
-custom_domain = true
