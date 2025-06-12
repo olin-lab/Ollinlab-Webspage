@@ -27,7 +27,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000", 
         "http://localhost:9002",
-        "https://cffb7d4e.olinlab.pages.dev",  # Cloudflare Pages
+        "https://olinlab.pages.dev",  # Cloudflare Pages
+        "https://cffb7d4e.olinlab.pages.dev",  # Cloudflare Pages alternate
         "https://olinlab.com",  # Your custom domain
         "https://www.olinlab.com"
     ],
