@@ -28,7 +28,7 @@ export default function TicketAnalyzerPage() {
       const formData = new FormData();
       formData.append('file', imageFile);
       
-      const response = await fetch('http://localhost:8000/describe-image', {
+      const response = await fetch('https://olinlab-production.up.railway.app/describe-image', {
         method: 'POST',
         body: formData,
       });
@@ -55,8 +55,8 @@ export default function TicketAnalyzerPage() {
         description: `Error processing image: ${error instanceof Error ? error.message : 'Unknown error occurred'}
 
 Please make sure:
-1. The Python backend is running (python api/main.py)
-2. The API is accessible at http://localhost:8000
+1. The Railway backend is running at olinlab-production.up.railway.app
+2. The API endpoint /describe-image is accessible
 3. The image is a valid file`,
         filename: imageFile.name
       });
