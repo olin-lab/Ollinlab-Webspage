@@ -16,6 +16,7 @@ interface AnalysisResult {
   filename: string;
 }
 
+// Force deployment update
 export default function TicketAnalyzerPage() {
   const [stage, setStage] = useState<ProcessingStage>('upload');
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
@@ -49,15 +50,23 @@ export default function TicketAnalyzerPage() {
       
     } catch (error) {
       console.error('Error analyzing ticket:', error);
+      console.error('Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        name: error instanceof Error ? error.name : 'Unknown',
+        stack: error instanceof Error ? error.stack : 'No stack trace'
+      });
       
-      // Simple error response
+      // Simple error response with more details
       setAnalysisResult({
         description: `Error processing image: ${error instanceof Error ? error.message : 'Unknown error occurred'}
+
+Error Type: ${error instanceof Error ? error.name : 'Unknown'}
 
 Please make sure:
 1. The Railway backend is running at olinlab-production.up.railway.app
 2. The API endpoint /describe-image is accessible
-3. The image is a valid file`,
+3. The image is a valid file
+4. Check browser console for detailed error logs`,
         filename: imageFile.name
       });
       
