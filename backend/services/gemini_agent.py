@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from google import genai
 from config import GEMINI_API_KEY, DEFAULT_TIMEOUT, DEFAULT_MAX_RETRIES
 from utils.file_utils import encode_file_to_base64, get_file_mime_type
+import base64
 
 class GeminiClient():
     
@@ -107,13 +108,16 @@ class GeminiClient():
         print(f"Base64 length: {len(file_base64)}")
         print(f"Base64 prefix: {file_base64[:50]}...")
         
-        # Try different content format for google-genai
+        # Use proper content format for google-genai library
+        # Decode base64 string back to bytes for from_bytes method
+        file_bytes = base64.b64decode(file_base64)
+        
         contents = [
-            prompt,
-            {
-                "mime_type": file_mime_type,
-                "data": file_base64
-            }
+            genai.types.Part.from_text(prompt),
+            genai.types.Part.from_bytes(
+                data=file_bytes,
+                mime_type=file_mime_type
+            )
         ]
         
         return self._call_api_with_timeout(
@@ -132,14 +136,9 @@ class GeminiClient():
 
         try:
             
-            # Create contents for API call
+            # Create contents for API call using proper genai types
             contents = [
-                {
-                    "role": "user",
-                    "parts": [
-                        {"text": prompt}
-                    ]
-                }
+                genai.types.Part.from_text(prompt)
             ]
             
             return self._call_api_with_timeout(
