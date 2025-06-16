@@ -1,7 +1,6 @@
 from prompts.ticket_prompts import TICKET_VALIDATION_PROMPT, TICKET_PROMPT
 from schemas.ticket_schemas import TicketValidationSchema, TicketSchema
 from config import MAIN_DIR
-import pymupdf as fitz
 from PIL import Image
 import io
 import os
