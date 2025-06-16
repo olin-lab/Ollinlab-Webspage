@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from google import genai
 from config import GEMINI_API_KEY, DEFAULT_TIMEOUT, DEFAULT_MAX_RETRIES
 from utils.file_utils import encode_file_to_base64, get_file_mime_type
-import base64
 
 class GeminiClient():
     
