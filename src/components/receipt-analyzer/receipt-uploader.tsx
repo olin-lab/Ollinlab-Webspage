@@ -5,11 +5,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Upload, Image as ImageIcon, FileImage, X } from 'lucide-react';
 
-interface TicketUploaderProps {
+interface ReceiptUploaderProps {
   onUpload: (imageFile: File) => void;
 }
 
-export function TicketUploader({ onUpload }: TicketUploaderProps) {
+export function ReceiptUploader({ onUpload }: ReceiptUploaderProps) {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -98,9 +98,9 @@ export function TicketUploader({ onUpload }: TicketUploaderProps) {
                 </div>
                 
                 <div>
-                  <h3 className="text-lg font-semibold mb-2">Upload Ticket Image</h3>
+                  <h3 className="text-lg font-semibold mb-2">Upload Receipt Image</h3>
                   <p className="text-foreground/60 mb-4">
-                    Drag and drop your ticket screenshot or image here, or click to browse
+                    Drag and drop your receipt screenshot or image here, or click to browse
                   </p>
                   
                   <Button onClick={() => fileInputRef.current?.click()}>
@@ -156,7 +156,7 @@ export function TicketUploader({ onUpload }: TicketUploaderProps) {
                     <div className="bg-white rounded border p-2 max-w-md mx-auto">
                       <img
                         src={imagePreview}
-                        alt="Ticket preview"
+                        alt="Receipt preview"
                         className="w-full h-auto max-h-64 object-contain rounded"
                       />
                     </div>

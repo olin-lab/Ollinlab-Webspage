@@ -16,7 +16,7 @@ export function HeroSection() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-md transition-transform hover:scale-105">
-                <Link href="/ticket-analyzer">Start Free Document Analysis</Link>
+                <Link href="/receipt-analyzer">Start Free Document Analysis</Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="shadow-md transition-transform hover:scale-105 border-primary text-primary hover:bg-primary/5">
                  <Link href="#use-cases">View Document Processing Solutions</Link>

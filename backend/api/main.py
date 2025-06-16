@@ -13,14 +13,14 @@ backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(backend_dir)
 
 from services.gemini_agent import GeminiClient
-from pipelines.ticket_pipeline import ReceiptPipeline
+from pipelines.receipt_pipeline import ReceiptPipeline
 
 # Load environment variables
 load_dotenv()
 
 app = FastAPI(
-    title="Olinlab Ticket Analyzer API",
-    description="AI-powered ticket image analysis using Google Gemini",
+    title="Olinlab Receipt Analyzer API",
+    description="AI-powered receipt image analysis using Google Gemini",
     version="1.0.0"
 )
 
@@ -44,20 +44,20 @@ gemini_agent = GeminiClient(
     model="gemini-2.5-flash-preview-05-20", 
     temperature=0
 )
-ticket_pipeline = ReceiptPipeline(gemini_agent)
+receipt_pipeline = ReceiptPipeline(gemini_agent)
 
 @app.get("/")
 async def root():
-    return {"message": "Olinlab Ticket Analyzer API", "status": "running"}
+    return {"message": "Olinlab Receipt Analyzer API", "status": "running"}
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "service": "ticket-analyzer"}
+    return {"status": "healthy", "service": "receipt-analyzer"}
 
-@app.post("/analyze-ticket")
-async def analyze_ticket(file: UploadFile = File(...)):
+@app.post("/analyze-receipt")
+async def analyze_receipt(file: UploadFile = File(...)):
     """
-    Analyze a ticket using the new pipeline structure
+    Analyze a receipt using the new pipeline structure
     """
     try:
         # Validate file type
@@ -86,7 +86,7 @@ async def analyze_ticket(file: UploadFile = File(...)):
         
         try:
             # Process the document using the pipeline
-            result = ticket_pipeline.execute(
+            result = receipt_pipeline.execute(
                 file_path=temp_file_path,
             )
             
@@ -106,7 +106,7 @@ async def analyze_ticket(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Error analyzing ticket: {str(e)}"
+            detail=f"Error analyzing receipt: {str(e)}"
         )
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ import { Menu } from 'lucide-react';
 
 const navItems = [
   { label: 'Home', href: '/' },
-  { label: 'Free Tools', href: '/ticket-analyzer' },
+  { label: 'Free Tools', href: '/receipt-analyzer' },
   { label: 'AI Services', href: '/ai-services' },
   { label: 'Use Cases', href: '/#use-cases' },
   { label: 'Pricing', href: '/#pricing' },

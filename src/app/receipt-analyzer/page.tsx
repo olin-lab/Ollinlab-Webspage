@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
-import { TicketUploader } from '@/components/ticket-analyzer/ticket-uploader';
-import { ProcessingView } from '@/components/ticket-analyzer/processing-view';
-import { SimpleResults } from '@/components/ticket-analyzer/simple-results';
+import { ReceiptUploader } from '@/components/receipt-analyzer/receipt-uploader';
+import { ProcessingView } from '@/components/receipt-analyzer/processing-view';
+import { SimpleResults } from '@/components/receipt-analyzer/simple-results';
 import { Badge } from '@/components/ui/badge';
-import { Gift, Ticket } from 'lucide-react';
+import { Gift, Receipt } from 'lucide-react';
 
 type ProcessingStage = 'upload' | 'processing' | 'results';
 
@@ -17,11 +17,11 @@ interface AnalysisResult {
 }
 
 // Force deployment update
-export default function TicketAnalyzerPage() {
+export default function ReceiptAnalyzerPage() {
   const [stage, setStage] = useState<ProcessingStage>('upload');
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
 
-  const handleTicketUpload = async (imageFile: File) => {
+  const handleReceiptUpload = async (imageFile: File) => {
     setStage('processing');
     
     try {
@@ -29,7 +29,7 @@ export default function TicketAnalyzerPage() {
       const formData = new FormData();
       formData.append('file', imageFile);
       
-      const response = await fetch('https://olinlab-production.up.railway.app/analyze-ticket', {
+      const response = await fetch('https://olinlab-production.up.railway.app/analyze-receipt', {
         method: 'POST',
         body: formData,
       });
@@ -40,7 +40,7 @@ export default function TicketAnalyzerPage() {
       
       const apiResult = await response.json();
       
-      // Handle the new analyze-ticket response structure
+      // Handle the new analyze-receipt response structure
       setAnalysisResult({
         description: typeof apiResult.result === 'string' ? apiResult.result : JSON.stringify(apiResult.result, null, 2),
         filename: apiResult.filename
@@ -49,7 +49,7 @@ export default function TicketAnalyzerPage() {
       setStage('results');
       
     } catch (error) {
-      console.error('Error analyzing ticket:', error);
+      console.error('Error analyzing receipt:', error);
       console.error('Error details:', {
         message: error instanceof Error ? error.message : 'Unknown error',
         name: error instanceof Error ? error.name : 'Unknown',
@@ -64,7 +64,7 @@ Error Type: ${error instanceof Error ? error.name : 'Unknown'}
 
 Please make sure:
 1. The Railway backend is running at olinlab-production.up.railway.app
-2. The API endpoint /analyze-ticket is accessible
+2. The API endpoint /analyze-receipt is accessible
 3. The image is a valid file
 4. Check browser console for detailed error logs`,
         filename: imageFile.name
@@ -92,15 +92,15 @@ Please make sure:
                 Free AI Tool
               </Badge>
               <h1 className="font-headline text-3xl md:text-4xl lg:text-5xl font-bold text-primary mb-4 leading-tight">
-                Free Ticket Image Analyzer
+                Free Receipt Image Analyzer
               </h1>
               <p className="text-lg text-foreground/80 mb-6 leading-relaxed max-w-2xl mx-auto">
-                Upload a screenshot or image of your support ticket and watch our AI extract and structure the text into actionable data.
+                Upload a screenshot or image of your receipt and watch our AI extract and structure the data into downloadable formats.
                 No registration required.
               </p>
               <div className="flex items-center justify-center gap-6 text-sm text-foreground/60">
                 <div className="flex items-center">
-                  <Ticket className="w-4 h-4 mr-2" />
+                  <Receipt className="w-4 h-4 mr-2" />
                   Instant Processing
                 </div>
                 <div className="flex items-center">
@@ -121,7 +121,7 @@ Please make sure:
           <div className="container mx-auto px-4">
             <div className="max-w-6xl mx-auto">
               {stage === 'upload' && (
-                <TicketUploader onUpload={handleTicketUpload} />
+                <ReceiptUploader onUpload={handleReceiptUpload} />
               )}
               
               {stage === 'processing' && (

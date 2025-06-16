@@ -17,14 +17,14 @@ Olinlab is a cutting-edge digital solutions company specializing in document par
 - Real-time processing with enterprise-grade reliability
 
 **Business Solutions**
-- **Free Tools**: Try our AI capabilities with our ticket image analyzer
+- **Free Tools**: Try our AI capabilities with our receipt image analyzer
 - **Professional Services**: Bulk processing, custom integrations, API access
 - **Enterprise Solutions**: White-label deployments, custom AI model training
 
 ## 🎯 Key Features
 
-### ✨ Free Ticket Image Analyzer
-Upload any ticket screenshot or image and watch our AI extract and analyze the content instantly:
+### ✨ Free Receipt Image Analyzer
+Upload any receipt screenshot or image and watch our AI extract and analyze the content instantly:
 - 🖼️ **Image Processing**: Supports PNG, JPG, GIF, BMP, WebP formats
 - 🤖 **AI Analysis**: Powered by Google Gemini Vision API
 - ⚡ **Instant Results**: Real-time processing in 2-3 seconds
@@ -59,7 +59,7 @@ Upload any ticket screenshot or image and watch our AI extract and analyze the c
 ## 🚀 Quick Start
 
 ### Try the Free Tool
-Visit our [Ticket Image Analyzer](/ticket-analyzer) and upload any support ticket image to see our AI in action.
+Visit our [Receipt Image Analyzer](/receipt-analyzer) and upload any receipt image to see our AI in action.
 
 ### For Developers
 
@@ -170,4 +170,4 @@ This project is proprietary software owned by Olinlab Digital Solutions. All rig
 
 ---
 
-**Ready to transform your document processing?** [Try our free tool](/ticket-analyzer) or [contact us](mailto:contact@olinlab.com) for enterprise solutions.
+**Ready to transform your document processing?** [Try our free tool](/receipt-analyzer) or [contact us](mailto:contact@olinlab.com) for enterprise solutions.

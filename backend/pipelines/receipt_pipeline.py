@@ -1,5 +1,5 @@
-from prompts.ticket_prompts import RECEIPT_VALIDATION_PROMPT, RECEIPT_PROMPT
-from schemas.ticket_schemas import ReceiptValidationSchema, ReceiptSchema
+from prompts.receipt_prompts import RECEIPT_VALIDATION_PROMPT, RECEIPT_PROMPT
+from schemas.receipt_schemas import ReceiptValidationSchema, ReceiptSchema
 
 class ReceiptPipeline:
     
@@ -20,8 +20,8 @@ class ReceiptPipeline:
             file_uri = upload_result['results'][0]['result']['file_uri']
             print(f"✅ Successfully uploaded file with URI: {file_uri}")
             
-            # Validate ticket
-            result = self.ticket_validation(file_uri)
+            # Validate receipt
+            result = self.receipt_validation(file_uri)
             print(result)
             
             if result['document_type'] != 'receipt':
@@ -35,7 +35,7 @@ class ReceiptPipeline:
             # Clean up session like your working example
             self.agent.end_session()
 
-    def ticket_validation(self, file_uri):
+    def receipt_validation(self, file_uri):
         return self.agent.process_with_session(
             prompt=RECEIPT_VALIDATION_PROMPT,
             file_uris=[file_uri],

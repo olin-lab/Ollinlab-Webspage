@@ -20,7 +20,7 @@ const processingSteps = [
   },
   { 
     id: 3, 
-    label: 'Analyzing ticket information', 
+    label: 'Analyzing receipt information', 
     icon: Bot, 
     duration: 600 
   },
@@ -82,7 +82,7 @@ export function ProcessingView() {
                 AI Processing Your Image
               </h2>
               <p className="text-foreground/60">
-                Our advanced AI is extracting and structuring text from your ticket image
+                Our advanced AI is extracting and structuring text from your receipt image
               </p>
             </div>
             
@@ -156,7 +156,7 @@ export function ProcessingView() {
               <ul className="text-xs text-foreground/60 space-y-1">
                 <li>• Our OCR AI reads images with 99% text accuracy</li>
                 <li>• Average processing time: 3.2 seconds</li>
-                <li>• Trained on 500,000+ ticket images and documents</li>
+                <li>• Trained on 500,000+ receipt images and documents</li>
                 <li>• Supports 25+ languages and handwritten text</li>
               </ul>
             </div>
