@@ -83,7 +83,7 @@ class GeminiClient():
         for i, file_path in enumerate(file_paths):
             try:
                 # Upload file to Gemini's file service
-                uploaded_file = self.client.files.upload(file=file_path)
+                uploaded_file = self.client.files.upload(file_path)
                 
                 # Store the file reference
                 self.uploaded_files[file_path] = {
