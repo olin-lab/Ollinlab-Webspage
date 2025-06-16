@@ -13,7 +13,7 @@ backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(backend_dir)
 
 from services.gemini_agent import GeminiClient
-from backend.pipelines.ticket_pipeline import TicketPipeline
+from pipelines.ticket_pipeline import TicketPipeline
 
 # Load environment variables
 load_dotenv()
