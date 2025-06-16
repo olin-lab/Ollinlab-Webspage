@@ -1,7 +1,7 @@
-from prompts.ticket_prompts import TICKET_VALIDATION_PROMPT, TICKET_PROMPT
-from schemas.ticket_schemas import TicketValidationSchema, TicketSchema
+from prompts.ticket_prompts import RECEIPT_VALIDATION_PROMPT, RECEIPT_PROMPT
+from schemas.ticket_schemas import ReceiptValidationSchema, ReceiptSchema
 
-class TicketPipeline:
+class ReceiptPipeline:
     
     def __init__(self, agent):
         self.agent = agent
@@ -24,8 +24,8 @@ class TicketPipeline:
             result = self.ticket_validation(file_uri)
             print(result)
             
-            if result['document_type'] != 'ticket':
-                return "The Document You Uploaded Is Not A Ticket, Please Upload A Ticket."
+            if result['document_type'] != 'receipt':
+                return "The Document You Uploaded Is Not A Receipt, Please Upload A Receipt."
             else:
                 result = self.extract_info(file_uri)
                 print(result)
@@ -37,17 +37,17 @@ class TicketPipeline:
 
     def ticket_validation(self, file_uri):
         return self.agent.process_with_session(
-            prompt=TICKET_VALIDATION_PROMPT,
+            prompt=RECEIPT_VALIDATION_PROMPT,
             file_uris=[file_uri],
             mode='json',
-            schema=TicketValidationSchema
+            schema=ReceiptValidationSchema
         )
     
     def extract_info(self, file_uri):
         return self.agent.process_with_session(
-            prompt=TICKET_PROMPT,
+            prompt=RECEIPT_PROMPT,
             file_uris=[file_uri],
             mode='json',
-            schema=TicketSchema
+            schema=ReceiptSchema
         )
     

@@ -13,7 +13,7 @@ backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(backend_dir)
 
 from services.gemini_agent import GeminiClient
-from pipelines.ticket_pipeline import TicketPipeline
+from pipelines.ticket_pipeline import ReceiptPipeline
 
 # Load environment variables
 load_dotenv()
@@ -44,7 +44,7 @@ gemini_agent = GeminiClient(
     model="gemini-2.5-flash-preview-05-20", 
     temperature=0
 )
-ticket_pipeline = TicketPipeline(gemini_agent)
+ticket_pipeline = ReceiptPipeline(gemini_agent)
 
 @app.get("/")
 async def root():

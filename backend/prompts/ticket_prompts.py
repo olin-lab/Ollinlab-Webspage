@@ -1,19 +1,19 @@
-TICKET_VALIDATION_PROMPT = """
-You are an expert ticket analyzer.
+RECEIPT_VALIDATION_PROMPT = """
+You are an expert receipt analyzer.
 
-Analyze this document and evaluate if the type of document is indeed a ticket. 
+Analyze this document and evaluate if the type of document is indeed a receipt. 
 
 Return your response as a JSON object with the structure defined in the pydantic schema.
 """
 
-TICKET_PROMPT = """
-You are an expert ticket analyzer.
+RECEIPT_PROMPT = """
+You are an expert receipt analyzer.
 
-Analyze this image and identify all transactions present on the ticket.
+Analyze this image and identify all transactions present on the receipt.
 
-- Identify the shop name or the issuer of the ticket
-- The date the tticket was issued
-- The total price of the ticket
+- Identify the shop name or the issuer of the receipt
+- The date the treceipt was issued
+- The total price of the receipt
 
 For each transaction found, extract:
 - The price of the transaction 
