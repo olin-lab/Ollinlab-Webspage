@@ -102,13 +102,17 @@ class GeminiClient():
         file_base64 = encode_file_to_base64(file_path)
         file_mime_type = get_file_mime_type(file_path)
         
+        print(f"Processing file: {file_path}")
+        print(f"MIME type: {file_mime_type}")
+        print(f"Base64 length: {len(file_base64)}")
+        print(f"Base64 prefix: {file_base64[:50]}...")
+        
+        # Try different content format for google-genai
         contents = [
+            prompt,
             {
-                "role": "user",
-                "parts": [
-                    {"text": prompt},
-                    {"inline_data": {"mime_type": file_mime_type, "data": file_base64}}
-                ]
+                "mime_type": file_mime_type,
+                "data": file_base64
             }
         ]
         
