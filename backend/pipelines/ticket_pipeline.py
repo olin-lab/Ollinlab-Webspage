@@ -1,10 +1,5 @@
 from prompts.ticket_prompts import TICKET_VALIDATION_PROMPT, TICKET_PROMPT
 from schemas.ticket_schemas import TicketValidationSchema, TicketSchema
-from config import MAIN_DIR
-from PIL import Image
-import io
-import os
-import json
 
 class TicketPipeline:
     
@@ -16,10 +11,8 @@ class TicketPipeline:
         if result['document_type'] == None:
             return "The Document You Uploaded Is Not A Ticket, Please Upload A Ticket."
         else:
-            result = self.ticket_verification(file_path)
+            return self.ticket_verification(file_path)
 
-        return result
-    
     def ticket_verification(self, file_path):
         return self.agent.process_file(
             file_path=file_path,

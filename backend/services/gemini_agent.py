@@ -17,29 +17,47 @@ class GeminiClient():
         
         self.model = model
         self.temperature = temperature
-        self.client = genai.Client(api_key=self.api_key)
+        
+        try:
+            self.client = genai.Client(api_key=self.api_key)
+            print(f"✓ Gemini client initialized successfully with model: {model}")
+        except Exception as e:
+            print(f"✗ Error initializing Gemini client: {e}")
+            raise
         
     def _make_api_call(self, contents, mode, schema) -> Dict[str, Any]:
-        if mode == 'json':
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=genai.types.GenerateContentConfig(
-                    temperature=self.temperature,
-                    response_mime_type="application/json",
-                    response_schema=schema
+        try:
+            print(f"Making API call with mode: {mode}, model: {self.model}")
+            if mode == 'json':
+                print(f"Using JSON mode with schema")
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=contents,
+                    config=genai.types.GenerateContentConfig(
+                        temperature=self.temperature,
+                        response_mime_type="application/json",
+                        response_schema=schema
+                    )
                 )
-            )
-            return json.loads(response.text)
-        else:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=genai.types.GenerateContentConfig(
-                    temperature=self.temperature,
+                result = json.loads(response.text)
+                print(f"✓ API call successful, response: {result}")
+                return result
+            else:
+                print(f"Using normal mode")
+                response = self.client.models.generate_content(
+                    model=self.model,
+                    contents=contents,
+                    config=genai.types.GenerateContentConfig(
+                        temperature=self.temperature,
+                    )
                 )
-            )
-            return response.text
+                result = response.text
+                print(f"✓ API call successful, response length: {len(result)}")
+                return result
+        except Exception as e:
+            print(f"✗ API call failed: {e}")
+            print(f"Error type: {type(e).__name__}")
+            raise
 
     def _call_api_with_timeout(self, contents,
                                mode = 'normal', 

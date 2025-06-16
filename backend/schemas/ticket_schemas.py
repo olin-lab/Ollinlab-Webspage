@@ -2,13 +2,13 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from enum import Enum
 
-class PartyType(Enum):
+class DocumentType(Enum):
     TICKET = "ticket"
 
 ####################################################### Ticket Validation Schema ############################################################
 
 class TicketValidationSchema(BaseModel):
-    document_type: Optional[str] = Field(description="The type of the document: assign None if the document uploaded is not a ticket")
+    document_type: Optional[DocumentType] = Field(description="The type of the document: assign None if the document uploaded is not a ticket")
 
 ####################################################### Ticket Schema ############################################################
 
