@@ -47,9 +47,9 @@ if not GOOGLE_API_KEY:
 
 gemini_agent = GeminiClient(
     model="gemini-2.5-flash-preview-05-20", 
-    temperature=0.1
+    temperature=0
 )
-notice_pipeline = TicketPipeline(gemini_agent)
+ticket_pipeline = TicketPipeline(gemini_agent)
 
 @app.get("/")
 async def root():
@@ -88,12 +88,8 @@ async def analyze_ticket(file: UploadFile = File(...)):
             temp_file_path = temp_file.name
         
         try:
-            # Create output directory
-            output_dir = Path(backend_dir) / "outputs"
-            output_dir.mkdir(exist_ok=True)
-            
             # Process the document using the pipeline
-            result = notice_pipeline.execute(
+            result = ticket_pipeline.execute(
                 file_path=temp_file_path,
             )
             
@@ -114,62 +110,6 @@ async def analyze_ticket(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=500,
             detail=f"Error analyzing ticket: {str(e)}"
-        )
-
-@app.post("/describe-image")
-async def describe_image(file: UploadFile = File(...)):
-    """
-    Simple image description endpoint for frontend compatibility
-    """
-    try:
-        # Validate file type
-        if not file.content_type or not file.content_type.startswith('image/'):
-            raise HTTPException(
-                status_code=400, 
-                detail="File must be an image (PNG, JPG, GIF, etc.)"
-            )
-        
-        # Read file content
-        file_content = await file.read()
-        
-        # Validate file size (10MB limit)
-        if len(file_content) > 10 * 1024 * 1024:
-            raise HTTPException(
-                status_code=400,
-                detail="File size must be less than 10MB"
-            )
-        
-        # Create temporary file
-        with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{file.filename}") as temp_file:
-            temp_file.write(file_content)
-            temp_file_path = temp_file.name
-        
-        try:
-            # Process the image using the agent directly for simple description
-            result = gemini_agent.process_file(
-                file_path=temp_file_path,
-                prompt="Analyze this image and describe what you see. If this appears to be a support ticket or help request, extract the key information.",
-                mode='normal'
-            )
-            
-            return {
-                "status": "success",
-                "filename": file.filename,
-                "size_mb": round(len(file_content) / 1024 / 1024, 2),
-                "description": result
-            }
-            
-        finally:
-            # Clean up temporary file
-            if os.path.exists(temp_file_path):
-                os.unlink(temp_file_path)
-        
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error processing image: {str(e)}"
         )
 
 if __name__ == "__main__":

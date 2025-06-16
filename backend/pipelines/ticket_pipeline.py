@@ -7,13 +7,16 @@ class TicketPipeline:
         self.agent = agent
     
     def execute(self, file_path):
-        result = self.ticket_verification(file_path)
+        result = self.ticket_validation(file_path)
+        print(result)
         if result['document_type'] != 'ticket':
             return "The Document You Uploaded Is Not A Ticket, Please Upload A Ticket."
         else:
-            return self.ticket_verification(file_path)
+            result = self.extract_info(file_path)
+            print(result)
+            return 
 
-    def ticket_verification(self, file_path):
+    def ticket_validation(self, file_path):
         return self.agent.process_file(
             file_path=file_path,
             prompt=TICKET_VALIDATION_PROMPT,
