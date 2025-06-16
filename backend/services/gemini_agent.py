@@ -108,16 +108,15 @@ class GeminiClient():
         print(f"Base64 length: {len(file_base64)}")
         print(f"Base64 prefix: {file_base64[:50]}...")
         
-        # Use proper content format for google-genai library
-        # Decode base64 string back to bytes for from_bytes method
-        file_bytes = base64.b64decode(file_base64)
-        
+        # Use the same working format as notice pipeline
         contents = [
-            genai.types.Part.from_text(prompt),
-            genai.types.Part.from_bytes(
-                data=file_bytes,
-                mime_type=file_mime_type
-            )
+            {
+                "role": "user",
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": file_mime_type, "data": file_base64}}
+                ]
+            }
         ]
         
         return self._call_api_with_timeout(
@@ -136,9 +135,14 @@ class GeminiClient():
 
         try:
             
-            # Create contents for API call using proper genai types
+            # Create contents for API call
             contents = [
-                genai.types.Part.from_text(prompt)
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": prompt}
+                    ]
+                }
             ]
             
             return self._call_api_with_timeout(
