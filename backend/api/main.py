@@ -40,11 +40,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize Gemini agent and pipeline
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
-if not GOOGLE_API_KEY:
-    raise ValueError("GOOGLE_API_KEY environment variable is required")
-
 gemini_agent = GeminiClient(
     model="gemini-2.5-flash-preview-05-20", 
     temperature=0
@@ -86,6 +81,8 @@ async def analyze_ticket(file: UploadFile = File(...)):
         with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{file.filename}") as temp_file:
             temp_file.write(file_content)
             temp_file_path = temp_file.name
+            print("###############################################################################################################################################")
+            print(temp_file_path)
         
         try:
             # Process the document using the pipeline
