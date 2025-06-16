@@ -29,7 +29,7 @@ export default function TicketAnalyzerPage() {
       const formData = new FormData();
       formData.append('file', imageFile);
       
-      const response = await fetch('https://olinlab-production.up.railway.app/describe-image', {
+      const response = await fetch('https://olinlab-production.up.railway.app/analyze-ticket', {
         method: 'POST',
         body: formData,
       });
@@ -40,9 +40,9 @@ export default function TicketAnalyzerPage() {
       
       const apiResult = await response.json();
       
-      // Simple response - just store description and filename
+      // Handle the new analyze-ticket response structure
       setAnalysisResult({
-        description: apiResult.description,
+        description: typeof apiResult.result === 'string' ? apiResult.result : JSON.stringify(apiResult.result, null, 2),
         filename: apiResult.filename
       });
       
@@ -64,7 +64,7 @@ Error Type: ${error instanceof Error ? error.name : 'Unknown'}
 
 Please make sure:
 1. The Railway backend is running at olinlab-production.up.railway.app
-2. The API endpoint /describe-image is accessible
+2. The API endpoint /analyze-ticket is accessible
 3. The image is a valid file
 4. Check browser console for detailed error logs`,
         filename: imageFile.name
