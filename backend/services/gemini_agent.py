@@ -99,24 +99,34 @@ class GeminiClient():
                     timeout: int = DEFAULT_TIMEOUT, 
                     max_retries: int = DEFAULT_MAX_RETRIES) -> Dict[str, Any]:
 
-        file_base64 = encode_file_to_base64(file_path)
         file_mime_type = get_file_mime_type(file_path)
         
         print(f"Processing file: {file_path}")
         print(f"MIME type: {file_mime_type}")
-        print(f"Base64 length: {len(file_base64)}")
-        print(f"Base64 prefix: {file_base64[:50]}...")
         
-        # Use the same working format as notice pipeline
-        contents = [
-            {
-                "role": "user",
-                "parts": [
-                    {"text": prompt},
-                    {"inline_data": {"mime_type": file_mime_type, "data": file_base64}}
-                ]
-            }
-        ]
+        # Upload file using File API first (better for larger images)
+        try:
+            uploaded_file = self.client.files.upload(file=file_path)
+            file_uri = uploaded_file.uri
+            print(f"File uploaded with URI: {file_uri}")
+            
+            # Use uploaded file directly in contents
+            contents = [prompt, uploaded_file]
+            
+        except Exception as e:
+            print(f"File API upload failed: {e}, falling back to inline_data")
+            # Fallback to inline_data for smaller files
+            file_base64 = encode_file_to_base64(file_path)
+            print(f"Base64 length: {len(file_base64)}")
+            contents = [
+                {
+                    "role": "user",
+                    "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": file_mime_type, "data": file_base64}}
+                    ]
+                }
+            ]
         
         return self._call_api_with_timeout(
             contents=contents,
