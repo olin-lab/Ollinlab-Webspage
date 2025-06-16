@@ -8,7 +8,7 @@ class TicketPipeline:
     
     def execute(self, file_path):
         result = self.ticket_verification(file_path)
-        if result['document_type'] == None:
+        if result['document_type'] != 'ticket':
             return "The Document You Uploaded Is Not A Ticket, Please Upload A Ticket."
         else:
             return self.ticket_verification(file_path)

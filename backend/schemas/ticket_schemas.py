@@ -1,19 +1,15 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
-from enum import Enum
-
-class DocumentType(Enum):
-    TICKET = "ticket"
+from typing import List
 
 ####################################################### Ticket Validation Schema ############################################################
 
 class TicketValidationSchema(BaseModel):
-    document_type: Optional[DocumentType] = Field(description="The type of the document: assign None if the document uploaded is not a ticket")
+    document_type: str = Field(description="The type of the document: return 'ticket' if it's a ticket, or 'not_ticket' if it's not a ticket")
 
 ####################################################### Ticket Schema ############################################################
 
 class Transaction(BaseModel):
-    price: float = Field(description="Price of the ticket")
+    price: float = Field(description="Price of the transaction")
     service: str = Field(description="The service or product of the transaction")
 
 class TicketSchema(BaseModel):
