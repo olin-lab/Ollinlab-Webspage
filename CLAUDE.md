@@ -19,6 +19,16 @@ npm run start
 # Code quality
 npm run lint
 npm run typecheck
+
+# Backend development (Python FastAPI)
+cd backend
+pip install -r requirements.txt
+python api/main.py    # Runs on port 8000
+
+# Cloudflare Pages deployment
+npm run pages:build
+npm run preview
+npm run deploy
 ```
 
 ## Architecture Overview
@@ -43,3 +53,6 @@ This is a Next.js application for Olinlab Digital Solutions, a document parsing 
 - Firebase App Hosting configuration in apphosting.yaml with single instance limit
 - Custom fonts: Inter (body) and Literata (headlines)
 - Uses CSS variables for theming with HSL color format
+- Backend API serves on port 8000, frontend on port 9002
+- Python backend uses FastAPI with Google Gemini Vision API integration
+- Webpack configured with fallbacks for client-side bundling optimization
