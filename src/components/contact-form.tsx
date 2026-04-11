@@ -39,9 +39,7 @@ export function ContactForm() {
       if (result.success) {
         toast({
           title: 'Message Sent!',
-          description: result.isUrgent 
-            ? `Thank you, ${values.name}. Your urgent request has been prioritized. Reason: ${result.reason}`
-            : `Thank you, ${values.name}. We've received your message and will get back to you soon.`,
+          description: `Thank you, ${values.name}. We've received your message and will get back to you soon.`,
         });
         form.reset();
       } else {

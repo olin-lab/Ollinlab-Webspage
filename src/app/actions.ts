@@ -3,7 +3,6 @@
 'use server';
 
 import { contactFormSchema, ContactFormValues } from '@/lib/schemas';
-import { prioritizeUrgentRequests, PrioritizeUrgentRequestsInput } from '@/ai/flows/prioritize-urgent-requests';
 import { suggestUseCases, SuggestUseCasesInput } from '@/ai/flows/suggest-use-cases';
 
 export async function handleContactSubmission(values: ContactFormValues) {
@@ -14,14 +13,10 @@ export async function handleContactSubmission(values: ContactFormValues) {
   }
 
   const { name, email, message } = validatedFields.data;
-  const submissionText = `Name: ${name}\nEmail: ${email}\nMessage: ${message}`;
 
   try {
-    const aiInput: PrioritizeUrgentRequestsInput = { submissionText };
-    const result = await prioritizeUrgentRequests(aiInput);
-    // TODO: Save the contact message to a database or send an email here
-    console.log("Contact form submitted:", { name, email, message, aiPrioritization: result });
-    return { success: true, isUrgent: result.isUrgent, reason: result.urgencyReason || "" };
+    console.log("Contact form submitted:", { name, email, message });
+    return { success: true, isUrgent: false, reason: "" };
   } catch (error) {
     console.error("Error processing contact submission:", error);
     return { error: "Failed to process your request. Please try again.", success: false, isUrgent: false, reason: "" };
@@ -30,7 +25,7 @@ export async function handleContactSubmission(values: ContactFormValues) {
 
 export async function getAIUseCases() {
   const input: SuggestUseCasesInput = {
-    companyDescription: "Olinlab specializes in advanced document parsing and structuring unstructured data into valuable, actionable insights. We help businesses unlock the potential hidden within their documents, improving efficiency and decision-making.",
+    companyDescription: "Ollin specializes in advanced document parsing and structuring unstructured data into valuable, actionable insights. We help businesses unlock the potential hidden within their documents, improving efficiency and decision-making.",
     industryTrends: "Current trends include the increasing demand for automated data extraction from diverse document formats (PDFs, scans, images), the need for AI-powered classification and understanding of document content, and the growing importance of data security and compliance in document processing. Businesses are looking for solutions that can handle complex layouts, multilingual documents, and provide structured output compatible with various downstream systems."
   };
 

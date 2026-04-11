@@ -19,7 +19,7 @@ from pipelines.receipt_pipeline import ReceiptPipeline
 load_dotenv()
 
 app = FastAPI(
-    title="Olinlab Receipt Analyzer API",
+    title="Ollin Receipt Analyzer API",
     description="AI-powered receipt image analysis using Google Gemini",
     version="1.0.0"
 )
@@ -48,7 +48,7 @@ receipt_pipeline = ReceiptPipeline(gemini_agent)
 
 @app.get("/")
 async def root():
-    return {"message": "Olinlab Receipt Analyzer API", "status": "running"}
+    return {"message": "Ollin Receipt Analyzer API", "status": "running"}
 
 @app.get("/health")
 async def health_check():

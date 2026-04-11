@@ -3,11 +3,11 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'AI Document Processing & Data Extraction Services | Olinlab Digital Solutions',
+  title: 'AI Document Processing & Data Extraction Services | Ollin Digital Solutions',
   description: 'Professional AI-powered document processing, data extraction, and intelligent parsing services. Transform unstructured documents into actionable business insights with automated OCR, invoice processing, and document analysis solutions.',
   keywords: 'AI document processing, automated data extraction, document parsing, OCR services, invoice processing, intelligent document analysis, data structuring, business document automation',
   openGraph: {
-    title: 'AI Document Processing & Data Extraction Services | Olinlab Digital Solutions',
+    title: 'AI Document Processing & Data Extraction Services | Ollin Digital Solutions',
     description: 'Professional AI-powered document processing, data extraction, and intelligent parsing services. Transform unstructured documents into actionable business insights.',
     type: 'website',
   },
@@ -23,8 +23,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Literata&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
         {children}

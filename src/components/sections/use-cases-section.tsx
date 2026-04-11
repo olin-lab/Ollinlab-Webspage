@@ -1,48 +1,17 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Lightbulb, Zap, FileText, Database, Briefcase } from 'lucide-react';
 import Image from 'next/image';
 
-
-const iconMap: { [key: string]: React.ElementType } = {
-  default: Lightbulb,
-  automation: Zap,
-  extraction: FileText,
-  structuring: Database,
-  compliance: Briefcase,
-  invoice: FileText,
-  legal: Briefcase,
-  medical: Database,
-};
-
-const getIconForUseCase = (title: string): React.ElementType => {
-  const lowerTitle = title.toLowerCase();
-  if (lowerTitle.includes('automate') || lowerTitle.includes('automation')) return iconMap.automation;
-  if (lowerTitle.includes('extract') || lowerTitle.includes('extraction')) return iconMap.extraction;
-  if (lowerTitle.includes('structure') || lowerTitle.includes('data')) return iconMap.structuring;
-  if (lowerTitle.includes('compliance') || lowerTitle.includes('legal')) return iconMap.compliance;
-  if (lowerTitle.includes('invoice')) return iconMap.invoice;
-  if (lowerTitle.includes('medical') || lowerTitle.includes('healthcare')) return iconMap.medical;
-  return iconMap.default;
-};
-
 export async function UseCasesSection() {
-  // Forcing use of fallback cases as requested
   const fallbackUseCases = [
     "Automated Invoice Processing & OCR: Extract vendor details, amounts, dates, and line items from invoices, receipts, and purchase orders to streamline accounts payable workflows and eliminate manual data entry errors.",
     "Legal Document Analysis & Contract Processing: Intelligently identify, extract, and categorize key clauses, terms, dates, and obligations from legal contracts, agreements, and compliance documents for faster review and risk assessment.",
     "Medical Records Processing & Healthcare Data Extraction: Convert unstructured clinical notes, patient records, and medical forms into standardized, searchable formats for EMR integration, research analysis, and regulatory compliance.",
   ];
 
-  let rawUseCases = [...fallbackUseCases];
-  
-  // This filter is technically not needed if we are only using the hardcoded fallbackUseCases,
-  // as "enhanced data entry automation" is not in the list.
-  // However, it doesn't hurt to keep it for consistency if the AI call is re-enabled later.
-  const filteredUseCases = rawUseCases.filter(
+  const filteredUseCases = fallbackUseCases.filter(
     useCase => !useCase.toLowerCase().startsWith("enhanced data entry automation")
   );
-  
+
   return (
     <section id="use-cases" className="py-16 md:py-24 bg-muted/50">
       <div className="container mx-auto px-4">
@@ -54,24 +23,18 @@ export async function UseCasesSection() {
             Discover how our AI-powered document processing and automated data extraction solutions transform business operations across industries. From invoice processing to legal document analysis, our intelligent OCR technology delivers accurate results.
           </p>
         </div>
-        
+
         {filteredUseCases.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-1 gap-y-12">
             {filteredUseCases.map((useCaseString, index) => {
               const parts = useCaseString.split(':');
               const title = parts[0].trim();
               const description = parts.slice(1).join(':').trim();
-              const IconComponent = getIconForUseCase(title);
 
               return (
                 <div key={index} className="bg-card p-6 rounded-xl shadow-xl flex flex-col">
-                  <div className="flex items-start gap-4 mb-6">
-                    <div className="p-3 rounded-lg bg-accent/10 shrink-0">
-                      <IconComponent className="h-7 w-7 text-accent" />
-                    </div>
-                    <div>
-                      <h3 className="font-headline text-2xl text-primary">{title}</h3>
-                    </div>
+                  <div className="mb-6">
+                    <h3 className="font-headline text-2xl text-primary">{title}</h3>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-6 flex-grow">

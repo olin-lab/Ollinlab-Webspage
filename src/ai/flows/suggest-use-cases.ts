@@ -16,7 +16,7 @@ import {z} from 'genkit';
 const SuggestUseCasesInputSchema = z.object({
   companyDescription: z
     .string()
-    .describe('The description of Olinlab digital solutions.'),
+    .describe('The description of Ollin digital solutions.'),
   industryTrends: z.string().describe('The latest trends in document parsing and data structuring.'),
 });
 export type SuggestUseCasesInput = z.infer<typeof SuggestUseCasesInputSchema>;
@@ -36,14 +36,14 @@ const prompt = ai.definePrompt({
   name: 'suggestUseCasesPrompt',
   input: {schema: SuggestUseCasesInputSchema},
   output: {schema: SuggestUseCasesOutputSchema},
-  prompt: `You are a marketing expert for Olinlab, a company specializing in document parsing and data structuring.
+  prompt: `You are a marketing expert for Ollin, a company specializing in document parsing and data structuring.
 
   Based on the company description and the latest industry trends, generate content suggestions for showcasing successful use-cases.
 
   Company Description: {{{companyDescription}}}
   Industry Trends: {{{industryTrends}}}
 
-  Please provide an array of content suggestions that will engage potential customers and highlight Olinlab's expertise.
+  Please provide an array of content suggestions that will engage potential customers and highlight Ollin's expertise.
   The use cases should be compelling and relevant to current market needs.
   `,
 });
