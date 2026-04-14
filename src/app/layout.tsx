@@ -3,12 +3,12 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'AI Document Processing & Data Extraction Services | Ollin Digital Solutions',
-  description: 'Professional AI-powered document processing, data extraction, and intelligent parsing services. Transform unstructured documents into actionable business insights with automated OCR, invoice processing, and document analysis solutions.',
-  keywords: 'AI document processing, automated data extraction, document parsing, OCR services, invoice processing, intelligent document analysis, data structuring, business document automation',
+  title: 'Ollinlab | Rule-Based AI Solutions for Business',
+  description: 'Deterministic AI systems built by mathematicians. Consistent, auditable results that follow your business rules. No guesswork.',
+  keywords: 'deterministic AI, rule-based AI, business automation, AI consulting, process automation, auditable AI systems',
   openGraph: {
-    title: 'AI Document Processing & Data Extraction Services | Ollin Digital Solutions',
-    description: 'Professional AI-powered document processing, data extraction, and intelligent parsing services. Transform unstructured documents into actionable business insights.',
+    title: 'Ollinlab | Rule-Based AI Solutions for Business',
+    description: 'Deterministic AI systems built by mathematicians. Consistent, auditable results that follow your business rules.',
     type: 'website',
   },
 };

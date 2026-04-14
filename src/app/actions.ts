@@ -25,7 +25,7 @@ export async function handleContactSubmission(values: ContactFormValues) {
 
 export async function getAIUseCases() {
   const input: SuggestUseCasesInput = {
-    companyDescription: "Ollin specializes in advanced document parsing and structuring unstructured data into valuable, actionable insights. We help businesses unlock the potential hidden within their documents, improving efficiency and decision-making.",
+    companyDescription: "Ollinlab builds deterministic AI solutions for businesses. We automate repetitive processes with rule-based, auditable systems that operate within each client's business logic.",
     industryTrends: "Current trends include the increasing demand for automated data extraction from diverse document formats (PDFs, scans, images), the need for AI-powered classification and understanding of document content, and the growing importance of data security and compliance in document processing. Businesses are looking for solutions that can handle complex layouts, multilingual documents, and provide structured output compatible with various downstream systems."
   };
 

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu } from 'lucide-react';
@@ -7,6 +8,7 @@ const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Free Tools', href: '/receipt-analyzer' },
   { label: 'Use Cases', href: '/#use-cases' },
+  { label: 'Who We Are', href: '/#about' },
   { label: 'Pricing', href: '/#pricing' },
   { label: 'Contact', href: '/#contact' },
 ];
@@ -16,7 +18,8 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 max-w-screen-2xl items-center justify-between px-4">
         <Link href="/" className="mr-6 flex items-center space-x-2">
-          <span className="font-headline text-2xl font-bold text-primary">Ollin</span>
+          <Image src="/images/ollin-icon.png" alt="Ollinlab icon" width={36} height={36} className="dark:invert" />
+          <span className="font-headline text-2xl font-bold text-primary">Ollinlab</span>
         </Link>
 
         <nav className="hidden md:flex gap-6 items-center">
@@ -42,7 +45,7 @@ export function Header() {
             <SheetContent side="right">
               <div className="grid gap-4 py-6">
               <Link href="/" className="mr-6 flex items-center space-x-2 mb-4">
-                <span className="font-headline text-2xl font-bold text-primary">Ollin</span>
+                <span className="font-headline text-2xl font-bold text-primary">Ollinlab</span>
               </Link>
                 {navItems.map((item) => (
                   <Link
