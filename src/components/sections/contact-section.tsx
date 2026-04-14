@@ -3,14 +3,14 @@ import { Mail, Phone } from 'lucide-react';
 
 export function ContactSection() {
   return (
-    <section id="pricing" className="py-16 md:py-24 bg-muted/50">
+    <section id="pricing" className="max-sm:py-10 py-16 md:py-24 bg-muted/50">
       <div id="contact" className="container mx-auto px-4">
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary mb-4">
-            Tailored Solutions for Your Business
+            Let's Talk About Your Business
           </h2>
-          <p className="text-lg text-foreground/80 mb-8">
-            Every business has unique document processing needs. We work closely with you to design a custom solution that fits your requirements and budget. Get in touch to discuss your project.
+          <p className="text-lg text-foreground/80 mb-8 max-sm:text-base max-sm:mb-6">
+            Tell us about a process that's costing you time or money. We'll send you a diagnosis of what can be done — not a quote, a diagnosis.
           </p>
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
             <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
