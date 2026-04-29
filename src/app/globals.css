@@ -84,8 +84,45 @@ nextjs-portal {
   }
   body {
     @apply bg-background text-foreground;
+    font-kerning: normal;
   }
   html {
     scroll-behavior: smooth;
+  }
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+}
+
+/* Fluid display type */
+.text-display {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.text-section-heading {
+  font-size: clamp(1.875rem, 1.25rem + 2vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* Page-load hero animation stagger */
+.animation-delay-100 { animation-delay: 100ms; }
+.animation-delay-200 { animation-delay: 200ms; }
+.animation-delay-300 { animation-delay: 300ms; }
+
+/* Tabular numbers for data tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { ArrowDown } from 'lucide-react';
+import { Reveal } from '@/components/ui/reveal';
 
 type DataTable = {
   name: string;
@@ -159,19 +160,20 @@ export function UseCasesSection() {
   return (
     <section id="use-cases" className="max-sm:py-10 py-16 md:py-24 bg-muted/50">
       <div className="container mx-auto px-4">
-        <div className="text-center max-sm:mb-6 mb-12 md:mb-16">
-          <h2 className="font-headline text-3xl md:text-4xl font-bold text-primary max-sm:mb-2 mb-4">
+        <Reveal className="text-center max-sm:mb-6 mb-12 md:mb-16">
+          <h2 className="font-headline text-section-heading font-bold text-primary max-sm:mb-2 mb-4">
             What We Do
           </h2>
-          <p className="text-lg max-sm:text-base text-foreground/80 max-w-2xl mx-auto">
+          <p className="text-lg max-sm:text-base text-foreground/80 max-w-[60ch] mx-auto leading-relaxed">
             We map your processes, identify what should be automated, and build AI systems that follow your business rules. Every output is consistent, verifiable, and fully auditable.
           </p>
-        </div>
+        </Reveal>
 
         {/* Mobile view */}
         <div className="sm:hidden space-y-6">
           {useCases.map((useCase, index) => (
-            <div key={index} className="bg-card rounded-xl shadow-lg overflow-hidden">
+            <Reveal key={index} delay={index * 100}>
+            <div className="bg-card rounded-xl shadow-lg overflow-hidden">
               {/* Document thumbnail + title */}
               <div className="flex items-center gap-3 p-4 pb-3">
                 <Image
@@ -215,13 +217,15 @@ export function UseCasesSection() {
                 </p>
               </div>
             </div>
+            </Reveal>
           ))}
         </div>
 
         {/* Desktop view */}
         <div className="hidden sm:grid grid-cols-1 gap-y-12">
           {useCases.map((useCase, index) => (
-            <div key={index} className="bg-card p-6 rounded-xl shadow-xl flex flex-col">
+            <Reveal key={index} delay={index * 100}>
+            <div className="bg-card p-6 rounded-xl shadow-xl flex flex-col transition-transform duration-200 hover:-translate-y-0.5">
               <div className="mb-6">
                 <h3 className="font-headline text-2xl text-primary">{useCase.title}</h3>
                 <p className="text-sm text-foreground/70 mt-1">{useCase.description}</p>
@@ -252,7 +256,7 @@ export function UseCasesSection() {
                       <div key={tIndex}>
                         <p className="text-xs font-mono text-foreground/50 mb-1">{table.name}</p>
                         <div className="overflow-auto rounded-lg border border-border/50">
-                          <table className="w-full text-sm">
+                          <table className="w-full text-sm tabular-nums">
                             <thead>
                               <tr className="bg-primary text-primary-foreground">
                                 {table.headers.map((header, i) => (
@@ -281,17 +285,18 @@ export function UseCasesSection() {
                 </Card>
               </div>
             </div>
+            </Reveal>
           ))}
         </div>
 
-        <div className="max-sm:mt-10 mt-16 md:mt-20 text-center">
-          <p className="font-headline text-3xl font-bold text-primary max-sm:text-2xl">
+        <Reveal className="max-sm:mt-10 mt-16 md:mt-20 text-center">
+          <p className="font-headline text-section-heading font-bold text-primary">
             Have a process that's costing you time or money?
           </p>
           <p className="text-lg text-foreground/80 mt-4 max-w-3xl mx-auto">
             Our technology adapts to any industry. We automate the repetitive work so your team can focus on what actually requires human judgment and expertise.
           </p>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
