@@ -28,8 +28,11 @@ export function Reveal({ children, className = '', delay = 0 }: RevealProps) {
           el.style.opacity = '1';
           el.style.transform = 'translateY(0)';
         } else {
+          // Slide direction matches scroll: down from above if element is above viewport,
+          // up from below if element is below viewport
+          const above = entry.boundingClientRect.top < 0;
           el.style.opacity = '0';
-          el.style.transform = 'translateY(30px)';
+          el.style.transform = above ? 'translateY(-30px)' : 'translateY(30px)';
         }
       },
       { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }

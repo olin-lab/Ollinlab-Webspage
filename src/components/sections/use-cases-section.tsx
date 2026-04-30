@@ -1,301 +1,460 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import Image from 'next/image';
-import { ArrowDown } from 'lucide-react';
+'use client';
+
+import { useState, useEffect, useCallback, useRef, useLayoutEffect, useMemo } from 'react';
 import { Reveal } from '@/components/ui/reveal';
 
-type DataTable = {
-  name: string;
-  headers: string[];
-  rows: string[][];
+type ExtractedField = {
+  label: string;
+  value: string;
 };
 
-const useCases = [
-  {
-    title: 'Automated Due Diligence',
-    description: 'Cross-reference public records, credit bureaus, and tax databases in minutes instead of days.',
-    image: '/images/usecase-duediligence.png',
-    imageAlt: 'SAT constancia, credit bureau report, and public records certificate',
-    mobilePreview: [
-      ['RFC', 'APA-190823-KL5'],
-      ['Score de Crédito', '782 — Bajo Riesgo'],
-      ['Demandas', '0 registros ✓'],
-      ['Estatus SAT', '✓ Activo'],
-    ],
-    tables: [
-      {
-        name: 'sat_constancia',
-        headers: ['Field', 'Value'],
-        rows: [
-          ['RFC', 'APA-190823-KL5'],
-          ['Razón Social', 'Agricola del Pacífico S.A. de C.V.'],
-          ['Tipo de Persona', 'Moral'],
-          ['Régimen Fiscal', 'Actividades Agrícolas, Ganaderas'],
-          ['Estatus', '✓ Activo'],
-          ['Inicio de Operaciones', '23 de agosto de 2019'],
-        ],
-      },
-      {
-        name: 'buro_credito',
-        headers: ['Concept', 'Value'],
-        rows: [
-          ['Score de Crédito', '782 — Bajo Riesgo'],
-          ['Antigüedad Crediticia', '5 años 7 meses'],
-          ['Créditos Vigentes', '4'],
-          ['Pagos Atrasados (30+ días)', '0'],
-          ['Incumplimientos', '0'],
-          ['Cuentas en Cobranza', '0'],
-        ],
-      },
-      {
-        name: 'registro_publico',
-        headers: ['Concept', 'Result', 'Status'],
-        rows: [
-          ['Demandas Civiles', '0 registros', '✓ Limpio'],
-          ['Demandas Mercantiles', '0 registros', '✓ Limpio'],
-          ['Gravámenes', '0 registros', '✓ Limpio'],
-          ['Embargos', '0 registros', '✓ Limpio'],
-          ['Antecedentes Penales', 'Sin registro', '✓ Limpio'],
-          ['Lista OFAC (SDN)', 'No listado', '✓ Limpio'],
-          ['Quiebras/Concursos', '0 registros', '✓ Limpio'],
-        ],
-      },
-    ] as DataTable[],
-  },
-  {
-    title: 'Invoice & Document Processing',
-    description: 'Extract and validate data from invoices following your business rules.',
-    image: '/images/usecase-invoice.png',
-    imageAlt: 'Sample invoice document',
-    mobilePreview: [
-      ['Invoice #', 'F-2024-0847'],
-      ['Issuer', 'Distribuidora del Norte'],
-      ['Line items', '6 extracted'],
-      ['Total MXN', '$264,843.00'],
-    ],
-    tables: [
-      {
-        name: 'invoice_header',
-        headers: ['Field', 'Value'],
-        rows: [
-          ['Invoice #', 'F-2024-0847'],
-          ['Issuer', 'Distribuidora del Norte S.A. de C.V.'],
-          ['RFC', 'DNO-150312-AB9'],
-          ['Bill To', 'Agricola del Pacífico S.A. de C.V.'],
-          ['Issue Date', 'Mar 15, 2024'],
-          ['Due Date', 'Apr 14, 2024'],
-          ['Payment', 'Electronic transfer'],
-        ],
-      },
-      {
-        name: 'line_items',
-        headers: ['Description', 'Qty', 'Unit Price', 'Amount'],
-        rows: [
-          ['Fertilizante orgánico 50kg', '120', '$345.00', '$41,400.00'],
-          ['Semilla de tomate certificada', '80', '$890.00', '$71,200.00'],
-          ['Sistema de riego por goteo', '3', '$18,500.00', '$55,500.00'],
-          ['Contenedor refrigerado 20ft', '1', '$12,800.00', '$12,800.00'],
-          ['Flete Monterrey-Culiacán', '2', '$8,450.00', '$16,900.00'],
-          ['Malla sombra 50% (rollo 100m)', '15', '$2,200.00', '$33,000.00'],
-        ],
-      },
-      {
-        name: 'totals',
-        headers: ['Concept', 'Amount'],
-        rows: [
-          ['Subtotal', '$230,800.00'],
-          ['IVA (16%)', '$36,928.00'],
-          ['ISR Retention', '-$2,885.00'],
-          ['Total MXN', '$264,843.00'],
-        ],
-      },
-    ] as DataTable[],
-  },
-  {
-    title: 'Contract & Compliance Analysis',
-    description: 'Identify key clauses, obligations, and risk factors across legal documents.',
-    image: '/images/usecase-contract.png',
-    imageAlt: 'Sample service contract document',
-    mobilePreview: [
-      ['Parties', '2 identified'],
-      ['Investment', '$430,000 + IVA'],
-      ['Key clauses', '5 analyzed'],
-      ['Confidentiality', '⚠ Review needed'],
-    ],
-    tables: [
-      {
-        name: 'contract_parties',
-        headers: ['Role', 'Entity', 'RFC', 'Legal Rep'],
-        rows: [
-          ['Provider', 'Olin Technologies S.A. de C.V.', 'OTE-210601-MN3', 'Daniel Gutierrez Luna'],
-          ['Client', 'Agricola del Pacífico S.A. de C.V.', 'APA-190823-KL5', 'Roberto Mendez Aguilar'],
-        ],
-      },
-      {
-        name: 'financial_terms',
-        headers: ['Concept', 'Amount', 'Type'],
-        rows: [
-          ['System development', '$385,000.00', 'One-time'],
-          ['Monthly license', '$18,500.00/mo', 'Recurring'],
-          ['Team training', '$45,000.00', 'One-time'],
-          ['Maintenance (optional)', '$12,000.00/mo', 'On demand'],
-          ['Initial investment', '$430,000.00 + IVA', 'Total'],
-        ],
-      },
-      {
-        name: 'key_clauses',
-        headers: ['Clause', 'Detail', 'Flag'],
-        rows: [
-          ['Scope', 'AI system for due diligence automation', '✓ OK'],
-          ['Term', '12 months, auto-renewable', '✓ OK'],
-          ['Implementation', '8 weeks from start', '✓ OK'],
-          ['Confidentiality', '3 years post-termination', '⚠ Review'],
-          ['Jurisdiction', 'Monterrey, N.L., México', '✓ OK'],
-        ],
-      },
-    ] as DataTable[],
-  },
-];
+type DocSegment = { text: string; highlight?: boolean; fieldIdx?: number };
+type DocLine = DocSegment[];
+
+type UseCase = {
+  id: string;
+  tab: string;
+  description: string;
+  docTitle: string;
+  docLines: DocLine[];
+  fields: ExtractedField[];
+};
+
+const b = (text: string): DocSegment => ({ text });
+const h = (text: string, fieldIdx: number): DocSegment => ({ text, highlight: true, fieldIdx });
+
+const invoiceData: UseCase = {
+  id: 'invoices',
+  tab: 'Invoices',
+  description:
+    'Line items, taxes, and retentions extracted and cross-checked against your fiscal rules.',
+  docTitle: 'CFDI — COMPROBANTE FISCAL DIGITAL',
+  docLines: [
+    [b('Folio: '), h('F-2024-0847', 0), b(' | Fecha: 2024-11-15T14:32:00 | Serie: A | Tipo: Ingreso | Moneda: MXN | Tipo cambio: 1.0000 | Version: 4.0')],
+    [b('Emisor: '), h('Distribuidora del Norte SA de CV', 2), b('          Lugar de expedicion: 64000, Monterrey, Nuevo Leon, Mexico')],
+    [b('RFC Emisor: '), h('DNO150312AB9', 1), b(' | Regimen fiscal: 601 General de Ley Personas Morales          No. CSD: 30001000000400002434')],
+    [b('Receptor: Agricola del Pacifico SA de CV          Uso CFDI: G03 Gastos en general          Domicilio: CP 80000')],
+    [b('RFC Receptor: APA190823KL5 | Regimen receptor: 0610 Actividades Agricolas, Ganaderas, Silvicolas y Pesqueras')],
+    [],
+    [b('CONCEPTOS                                    Clave SAT      Clave unidad   Cantidad     P.Unitario      Importe')],
+    [b('1 | Fertilizante NPK 20-20-20                10191509       KGM            500          $185.00         $92,500.00')],
+    [b('2 | Sistema de riego por goteo                21102001       H87            1            $68,300.00      $68,300.00')],
+    [b('3 | Semilla hibrida maiz H-318                10151802       KGM            200          $245.00         $49,000.00')],
+    [b('4 | Asesoria tecnica agronomica               80111600       E48            1            $21,000.00      $21,000.00')],
+    [],
+    [b('Subtotal: '), h('$230,800.00', 4), b(' | IVA Trasladado (16%): '), h('$36,928.00', 5), b('          Base gravable: $230,800.00          Tasa IVA: 0.160000')],
+    [b('ISR Retenido: '), h('-$2,885.00', 6), b(' | Total: '), h('$264,843.00', 7), b('          Tasa retencion: 0.012500          Descuentos: $0.00')],
+    [b('Metodo de pago: '), h('Transferencia electronica', 8), b(' | Forma de pago: 03 | Condiciones: Credito 30 dias | Cuenta: ****7741')],
+    [b('Sello digital: ||4.0|F-2024-0847|2024-11-15T14:32:00|01|30001000|264843.00|MXN|DNO150312AB9|APA190823KL5|...||')],
+  ],
+  fields: [
+    { label: 'Invoice', value: 'F-2024-0847' },
+    { label: 'Issuer RFC', value: 'DNO-150312-AB9' },
+    { label: 'Issuer', value: 'Distribuidora del Norte S.A. de C.V.' },
+    { label: 'Line Items', value: '4' },
+    { label: 'Subtotal', value: '$230,800.00' },
+    { label: 'IVA 16%', value: '$36,928.00' },
+    { label: 'ISR Ret.', value: '-$2,885.00' },
+    { label: 'Total', value: '$264,843.00' },
+    { label: 'Payment', value: 'Electronic transfer' },
+  ],
+};
+
+// ── Animation config ──
+type Phase = 'doc' | 'highlight' | 'table';
+const FADE = 3000;
+const FADE_SLOW = 4500;
+const TIMINGS = { doc: 3500, highlight: 3500, table: 5000 };
+const ROW_H = 40;
+const TABLE_TOP = 32;
+
+type Pos = { x: number; y: number };
 
 export function UseCasesSection() {
+  const [phase, setPhase] = useState<Phase>('doc');
+  const [measureCount, setMeasureCount] = useState(0);
+  const [resizeKey, setResizeKey] = useState(0);
+  const [crossfading, setCrossfading] = useState(false);
+  const animRef = useRef<HTMLDivElement>(null);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const hasPlayedRef = useRef(false);
+  const skipTransitionRef = useRef(false);
+  const docPositions = useRef<Map<number, Pos>>(new Map());
+  const tablePositions = useRef<Map<number, Pos>>(new Map());
+  const uc = invoiceData;
+
+  // ── Measure mark positions from the document layout ──
+  useLayoutEffect(() => {
+    const container = animRef.current;
+    if (!container) return;
+
+    const rect = container.getBoundingClientRect();
+    const marks = container.querySelectorAll<HTMLElement>('[data-field-idx]');
+    const seen = new Set<number>();
+    const docMap = new Map<number, Pos>();
+    const tableMap = new Map<number, Pos>();
+
+    const sorted: { idx: number; mark: HTMLElement }[] = [];
+    marks.forEach((mark) => {
+      const idx = Number(mark.dataset.fieldIdx);
+      if (!seen.has(idx)) {
+        seen.add(idx);
+        sorted.push({ idx, mark });
+      }
+    });
+    sorted.sort((a, b) => a.idx - b.idx);
+
+    sorted.forEach((item, row) => {
+      const markRect = item.mark.getBoundingClientRect();
+      docMap.set(item.idx, {
+        x: markRect.left - rect.left,
+        y: markRect.top - rect.top,
+      });
+      tableMap.set(item.idx, {
+        x: rect.width - (markRect.width * 1.3) - 16,
+        y: TABLE_TOP + row * ROW_H,
+      });
+    });
+
+    docPositions.current = docMap;
+    tablePositions.current = tableMap;
+    setMeasureCount((c) => c + 1);
+  }, [resizeKey]);
+
+  // ── ResizeObserver for remeasurement ──
+  useEffect(() => {
+    const container = animRef.current;
+    if (!container) return;
+    let first = true;
+    let timeout: ReturnType<typeof setTimeout>;
+    const observer = new ResizeObserver(() => {
+      if (first) { first = false; return; }
+      clearTimeout(timeout);
+      timeout = setTimeout(() => setResizeKey((k) => k + 1), 150);
+    });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+    };
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  }, []);
+
+  const runSequence = useCallback((fromTable = false) => {
+    clearTimers();
+
+    if (fromTable) {
+      skipTransitionRef.current = true;
+      setCrossfading(true);
+    }
+    setPhase('doc');
+    if (fromTable) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          skipTransitionRef.current = false;
+        });
+      });
+    }
+
+    const timers = [
+      setTimeout(() => setPhase('highlight'), TIMINGS.doc),
+      setTimeout(() => setPhase('table'), TIMINGS.doc + TIMINGS.highlight),
+      setTimeout(() => runSequence(true), TIMINGS.doc + TIMINGS.highlight + TIMINGS.table),
+    ];
+    if (fromTable) {
+      // End crossfade before highlight starts — persistent values take over
+      timers.push(setTimeout(() => setCrossfading(false), TIMINGS.doc - 300));
+    }
+    timersRef.current = timers;
+  }, [clearTimers]);
+
+  // Trigger on scroll
+  useEffect(() => {
+    const el = animRef.current;
+    if (!el) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hasPlayedRef.current = true;
+      setPhase('table');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasPlayedRef.current) {
+          hasPlayedRef.current = true;
+          runSequence();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [runSequence]);
+
+  // Cleanup
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
+    };
+  }, []);
+
+  const isTable = phase === 'table';
+
+  const valueIndices = useMemo(() => {
+    const indices: number[] = [];
+    const seen = new Set<number>();
+    uc.docLines.forEach((line) =>
+      line.forEach((seg) => {
+        if (seg.highlight && seg.fieldIdx !== undefined && !seen.has(seg.fieldIdx)) {
+          seen.add(seg.fieldIdx);
+          indices.push(seg.fieldIdx);
+        }
+      })
+    );
+    indices.sort((a, b) => a - b);
+    return indices;
+  }, [uc]);
+
   return (
-    <section id="use-cases" className="max-sm:py-10 py-16 md:py-24 bg-muted/50">
+    <section
+      id="use-cases"
+      className="py-16 md:py-24 overflow-hidden bg-background text-foreground"
+    >
       <div className="container mx-auto px-4">
-        <Reveal className="text-center max-sm:mb-6 mb-12 md:mb-16">
-          <h2 className="font-headline text-section-heading font-bold text-primary max-sm:mb-2 mb-4">
+        <Reveal>
+          <h2 className="font-headline text-display font-extrabold tracking-tight text-foreground">
             What We Do
           </h2>
-          <p className="text-lg max-sm:text-base text-foreground/80 max-w-[60ch] mx-auto leading-relaxed">
-            We map your processes, identify what should be automated, and build AI systems that follow your business rules. Every output is consistent, verifiable, and fully auditable.
+          <p className="mt-6 text-base text-muted-foreground max-w-[52ch] leading-relaxed">
+            Your documents are messy. Ours aren't. We turn unstructured paperwork into verified, structured data.
           </p>
         </Reveal>
 
-        {/* Mobile view */}
-        <div className="sm:hidden space-y-6">
-          {useCases.map((useCase, index) => (
-            <Reveal key={index} delay={index * 100}>
-            <div className="bg-card rounded-xl shadow-lg overflow-hidden">
-              {/* Document thumbnail + title */}
-              <div className="flex items-center gap-3 p-4 pb-3">
-                <Image
-                  src={useCase.image}
-                  alt={useCase.imageAlt}
-                  width={64}
-                  height={48}
-                  className="rounded-md shadow-sm object-cover flex-shrink-0"
-                />
-                <div className="min-w-0">
-                  <h3 className="font-headline text-base font-bold text-primary leading-tight">{useCase.title}</h3>
-                  <p className="text-xs text-foreground/60 mt-0.5 line-clamp-2">{useCase.description}</p>
-                </div>
-              </div>
+        <Reveal delay={100}>
+          <div className="mt-12 md:mt-16">
+            <div>
 
-              {/* Arrow indicating transformation */}
-              <div className="flex items-center justify-center py-1">
-                <div className="flex items-center gap-2 text-xs text-foreground/40 font-medium">
-                  <div className="h-px w-8 bg-border" />
-                  <ArrowDown className="h-3.5 w-3.5 text-primary/50" />
-                  <span className="text-primary/60 uppercase tracking-wider">Structured output</span>
-                  <div className="h-px w-8 bg-border" />
-                </div>
-              </div>
+              {/* Animation container */}
+              <div ref={animRef} className="relative max-w-3xl mx-auto" style={{ height: 460 }}>
 
-              {/* Compact output preview */}
-              <div className="px-4 pb-4 pt-1">
-                <div className="rounded-lg border border-border/50 overflow-hidden">
-                  {useCase.mobilePreview.map((row, rIndex) => (
-                    <div
-                      key={rIndex}
-                      className={`flex justify-between items-baseline px-3 py-2 text-xs ${rIndex % 2 === 0 ? 'bg-muted/30' : 'bg-card'} ${rIndex < useCase.mobilePreview.length - 1 ? 'border-b border-border/30' : ''}`}
-                    >
-                      <span className="text-foreground/50 font-medium">{row[0]}</span>
-                      <span className="text-foreground/90 font-semibold text-right ml-3">{row[1]}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-[10px] text-foreground/30 mt-1.5 text-center">
-                  + {useCase.tables.reduce((acc, t) => acc + t.rows.length, 0) - useCase.mobilePreview.length} more fields extracted
-                </p>
-              </div>
-            </div>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Desktop view */}
-        <div className="hidden sm:grid grid-cols-1 gap-y-12">
-          {useCases.map((useCase, index) => (
-            <Reveal key={index} delay={index * 100}>
-            <div className="bg-card p-6 rounded-xl shadow-xl flex flex-col transition-transform duration-200 hover:-translate-y-0.5">
-              <div className="mb-6">
-                <h3 className="font-headline text-2xl text-primary">{useCase.title}</h3>
-                <p className="text-sm text-foreground/70 mt-1">{useCase.description}</p>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-6 flex-grow">
-                <Card className="flex flex-col border-border/70">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg font-semibold text-primary/90">Input Document</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow flex flex-col items-center justify-center p-4">
-                    <Image
-                      src={useCase.image}
-                      alt={useCase.imageAlt}
-                      width={500}
-                      height={350}
-                      className="rounded-lg shadow-md mb-3 object-contain w-full"
-                    />
-                  </CardContent>
-                </Card>
-
-                <Card className="flex flex-col border-border/70">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg font-semibold text-primary/90">Structured Output</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow p-4 space-y-4">
-                    {useCase.tables.map((table, tIndex) => (
-                      <div key={tIndex}>
-                        <p className="text-xs font-mono text-foreground/50 mb-1">{table.name}</p>
-                        <div className="overflow-auto rounded-lg border border-border/50">
-                          <table className="w-full text-sm tabular-nums">
-                            <thead>
-                              <tr className="bg-primary text-primary-foreground">
-                                {table.headers.map((header, i) => (
-                                  <th key={i} className="px-3 py-1.5 text-left font-medium text-xs whitespace-nowrap">
-                                    {header}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {table.rows.map((row, rowIndex) => (
-                                <tr key={rowIndex} className={rowIndex % 2 === 0 ? 'bg-muted/30' : 'bg-card'}>
-                                  {row.map((cell, cellIndex) => (
-                                    <td key={cellIndex} className="px-3 py-1.5 text-xs text-foreground/80 whitespace-nowrap">
-                                      {cell}
-                                    </td>
-                                  ))}
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
+                {/* ── LAYER 1: DOCUMENT CHROME ── */}
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    opacity: isTable ? 0 : 1,
+                    transition: `opacity ${FADE_SLOW}ms cubic-bezier(0.25, 1, 0.5, 1)`,
+                    pointerEvents: isTable ? 'none' : 'auto',
+                  }}
+                >
+                  <div className="relative">
+                    <div className="rounded-sm bg-card p-5 md:p-7 shadow-2xl shadow-foreground/5">
+                      <p className="text-[10px] md:text-[11px] font-code text-primary/70 font-medium mb-5">
+                        {uc.docTitle}
+                      </p>
+                      {/* Container-level blur instead of per-span */}
+                      <div
+                        className="space-y-[6px]"
+                        style={{
+                          color: `hsl(var(--foreground) / 0.45)`,
+                          filter: phase === 'highlight' ? 'blur(1.2px)' : 'none',
+                          opacity: phase === 'highlight' ? 0.15 : 1,
+                          transition: `filter ${FADE}ms ease-out, opacity ${FADE}ms ease-out`,
+                        }}
+                      >
+                        {uc.docLines.map((line, i) => (
+                          <p key={i} className={`text-[8px] md:text-[9.5px] font-code leading-relaxed ${line.length === 0 ? 'h-3' : ''}`}>
+                            {line.map((seg, j) =>
+                              seg.highlight ? (
+                                <mark
+                                  key={j}
+                                  data-field-idx={seg.fieldIdx}
+                                  className="rounded-[2px] px-[3px] py-[1px] font-medium"
+                                  style={{
+                                    backgroundColor: 'transparent',
+                                    visibility: crossfading ? 'visible' : 'hidden',
+                                    color: crossfading ? 'hsl(var(--foreground) / 0.9)' : 'inherit',
+                                  }}
+                                >
+                                  {seg.text}
+                                </mark>
+                              ) : (
+                                <span key={j}>{seg.text}</span>
+                              )
+                            )}
+                          </p>
+                        ))}
                       </div>
-                    ))}
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-            </Reveal>
-          ))}
-        </div>
+                    </div>
+                    {/* Pages behind */}
+                    <div
+                      className="absolute inset-0 rounded-sm bg-muted -z-10"
+                      style={{ transform: 'rotate(0.8deg) translate(5px, 7px)' }}
+                    />
+                    <div
+                      className="absolute inset-0 rounded-sm bg-muted/50 -z-20"
+                      style={{ transform: 'rotate(2.2deg) translate(10px, 12px)' }}
+                    />
+                  </div>
 
-        <Reveal className="max-sm:mt-10 mt-16 md:mt-20 text-center">
-          <p className="font-headline text-section-heading font-bold text-primary">
-            Have a process that's costing you time or money?
-          </p>
-          <p className="text-lg text-foreground/80 mt-4 max-w-3xl mx-auto">
-            Our technology adapts to any industry. We automate the repetitive work so your team can focus on what actually requires human judgment and expertise.
-          </p>
+                  <p
+                    className="font-code text-[10px] text-muted-foreground uppercase tracking-widest mt-5 text-center"
+                    style={{
+                      opacity: phase === 'doc' ? 1 : phase === 'highlight' ? 1 : 0,
+                      transition: `opacity ${FADE}ms ease-out`,
+                    }}
+                  >
+                    {phase === 'doc' ? 'Reading document...' : phase === 'highlight' ? 'Extracting data...' : '\u00A0'}
+                  </p>
+                </div>
+
+                {/* ── LAYER 2: VALUE SPANS (persistent, morph between positions) ── */}
+                {measureCount > 0 && valueIndices.map((fieldIdx) => {
+                  const docPos = docPositions.current.get(fieldIdx);
+                  const tablePos = tablePositions.current.get(fieldIdx);
+                  if (!docPos || !tablePos) return null;
+
+                  const dx = tablePos.x - docPos.x;
+                  const dy = tablePos.y - docPos.y;
+
+                  let rawText = '';
+                  for (const line of uc.docLines) {
+                    for (const seg of line) {
+                      if (seg.fieldIdx === fieldIdx && seg.highlight) {
+                        rawText = seg.text;
+                        break;
+                      }
+                    }
+                    if (rawText) break;
+                  }
+
+                  return (
+                    <span
+                      key={fieldIdx}
+                      className="absolute font-code text-[9.5px] font-medium rounded-[2px] px-[3px] py-[1px] whitespace-nowrap will-change-transform z-10"
+                      style={{
+                        left: docPos.x,
+                        top: docPos.y,
+                        transform: isTable
+                          ? `translate(${dx}px, ${dy}px) scale(1.3)`
+                          : phase === 'highlight'
+                            ? 'scale(1.3)'
+                            : 'translate(0, 0) scale(1)',
+                        transformOrigin: 'left center',
+                        opacity: crossfading ? 0 : 1,
+                        color: isTable
+                          ? 'hsl(var(--foreground))'
+                          : 'hsl(var(--foreground) / 0.9)',
+                        transition: skipTransitionRef.current
+                          ? 'none'
+                          : `transform ${FADE}ms cubic-bezier(0.25, 1, 0.5, 1), color ${FADE}ms ease`,
+                      }}
+                    >
+                      {rawText}
+                    </span>
+                  );
+                })}
+
+                {/* ── LAYER 3: TABLE CHROME ── */}
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    opacity: isTable ? 1 : 0,
+                    transition: `opacity ${FADE_SLOW}ms cubic-bezier(0.25, 1, 0.5, 1)`,
+                  }}
+                >
+                  <div className="flex items-baseline justify-between" style={{ height: TABLE_TOP }}>
+                    <p className="font-code text-[10px] tracking-widest uppercase text-muted-foreground">
+                      Structured output
+                    </p>
+                    <p className="font-code text-[10px] text-muted-foreground">
+                      {valueIndices.length} fields extracted
+                    </p>
+                  </div>
+
+                  {valueIndices.map((fieldIdx, row) => {
+                    const field = uc.fields[fieldIdx];
+                    const tPos = tablePositions.current.get(fieldIdx);
+                    if (!field) return null;
+
+                    let rawText = '';
+                    if (crossfading) {
+                      for (const line of uc.docLines) {
+                        for (const seg of line) {
+                          if (seg.fieldIdx === fieldIdx && seg.highlight) {
+                            rawText = seg.text;
+                            break;
+                          }
+                        }
+                        if (rawText) break;
+                      }
+                    }
+
+                    return (
+                      <div key={fieldIdx}>
+                        <span
+                          className="absolute font-code text-xs text-muted-foreground whitespace-nowrap"
+                          style={{
+                            left: 0,
+                            top: TABLE_TOP + row * ROW_H + 2,
+                          }}
+                        >
+                          {field.label}
+                        </span>
+                        {/* Value text inside table chrome — fades out with the layer */}
+                        {crossfading && tPos && (
+                          <span
+                            className="absolute font-code text-[9.5px] font-medium rounded-[2px] px-[3px] py-[1px] whitespace-nowrap"
+                            style={{
+                              left: tPos.x,
+                              top: TABLE_TOP + row * ROW_H,
+                              transform: 'scale(1.3)',
+                              transformOrigin: 'left center',
+                              color: 'hsl(var(--foreground))',
+                            }}
+                          >
+                            {rawText}
+                          </span>
+                        )}
+                        <span
+                          className="absolute left-0 right-0 border-b border-border"
+                          style={{
+                            top: TABLE_TOP + row * ROW_H + 28,
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Screen reader accessible data table */}
+              <table className="sr-only">
+                <caption>Extracted data from {uc.docTitle}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Field</th>
+                    <th scope="col">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {uc.fields.map((f, i) => (
+                    <tr key={i}>
+                      <td>{f.label}</td>
+                      <td>{f.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>
