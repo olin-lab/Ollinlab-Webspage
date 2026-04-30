@@ -28,24 +28,24 @@ const invoiceData: UseCase = {
   tab: 'Invoices',
   description:
     'Line items, taxes, and retentions extracted and cross-checked against your fiscal rules.',
-  docTitle: 'CFDI — COMPROBANTE FISCAL DIGITAL',
+  docTitle: 'CFDI — DIGITAL FISCAL RECEIPT',
   docLines: [
-    [b('Folio: '), h('F-2024-0847', 0), b(' | Fecha: 2024-11-15T14:32:00 | Serie: A | Tipo: Ingreso | Moneda: MXN | Tipo cambio: 1.0000 | Version: 4.0')],
-    [b('Emisor: '), h('Distribuidora del Norte SA de CV', 2), b('          Lugar de expedicion: 64000, Monterrey, Nuevo Leon, Mexico')],
-    [b('RFC Emisor: '), h('DNO150312AB9', 1), b(' | Regimen fiscal: 601 General de Ley Personas Morales          No. CSD: 30001000000400002434')],
-    [b('Receptor: Agricola del Pacifico SA de CV          Uso CFDI: G03 Gastos en general          Domicilio: CP 80000')],
-    [b('RFC Receptor: APA190823KL5 | Regimen receptor: 0610 Actividades Agricolas, Ganaderas, Silvicolas y Pesqueras')],
+    [b('Folio: '), h('F-2024-0847', 0), b(' | Date: 2024-11-15T14:32:00 | Series: A | Type: Revenue | Currency: MXN | Exchange rate: 1.0000 | Version: 4.0')],
+    [b('Issuer: '), h('Distribuidora del Norte SA de CV', 2), b('          Place of issue: 64000, Monterrey, Nuevo Leon, Mexico')],
+    [b('Issuer Tax ID: '), h('DNO150312AB9', 1), b(' | Tax regime: 601 General Corporate Tax          CSD No.: 30001000000400002434')],
+    [b('Recipient: Agricola del Pacifico SA de CV          CFDI Use: G03 General expenses          Address: ZIP 80000')],
+    [b('Recipient Tax ID: APA190823KL5 | Recipient regime: 0610 Agricultural, Livestock, Forestry and Fishing')],
     [],
-    [b('CONCEPTOS                                    Clave SAT      Clave unidad   Cantidad     P.Unitario      Importe')],
-    [b('1 | Fertilizante NPK 20-20-20                10191509       KGM            500          $185.00         $92,500.00')],
-    [b('2 | Sistema de riego por goteo                21102001       H87            1            $68,300.00      $68,300.00')],
-    [b('3 | Semilla hibrida maiz H-318                10151802       KGM            200          $245.00         $49,000.00')],
-    [b('4 | Asesoria tecnica agronomica               80111600       E48            1            $21,000.00      $21,000.00')],
+    [b('LINE ITEMS                                   SAT Code       Unit code      Quantity     Unit price      Amount')],
+    [b('1 | NPK Fertilizer 20-20-20                  10191509       KGM            500          $185.00         $92,500.00')],
+    [b('2 | Drip irrigation system                    21102001       H87            1            $68,300.00      $68,300.00')],
+    [b('3 | Hybrid corn seed H-318                    10151802       KGM            200          $245.00         $49,000.00')],
+    [b('4 | Agronomic technical consulting            80111600       E48            1            $21,000.00      $21,000.00')],
     [],
-    [b('Subtotal: '), h('$230,800.00', 4), b(' | IVA Trasladado (16%): '), h('$36,928.00', 5), b('          Base gravable: $230,800.00          Tasa IVA: 0.160000')],
-    [b('ISR Retenido: '), h('-$2,885.00', 6), b(' | Total: '), h('$264,843.00', 7), b('          Tasa retencion: 0.012500          Descuentos: $0.00')],
-    [b('Metodo de pago: '), h('Transferencia electronica', 8), b(' | Forma de pago: 03 | Condiciones: Credito 30 dias | Cuenta: ****7741')],
-    [b('Sello digital: ||4.0|F-2024-0847|2024-11-15T14:32:00|01|30001000|264843.00|MXN|DNO150312AB9|APA190823KL5|...||')],
+    [b('Subtotal: '), h('$230,800.00', 4), b(' | VAT transferred (16%): '), h('$36,928.00', 5), b('          Taxable base: $230,800.00          VAT rate: 0.160000')],
+    [b('ISR Withheld: '), h('-$2,885.00', 6), b(' | Total: '), h('$264,843.00', 7), b('          Withholding rate: 0.012500          Discounts: $0.00')],
+    [b('Payment method: '), h('Electronic transfer', 8), b(' | Payment form: 03 | Terms: 30-day credit | Account: ****7741')],
+    [b('Digital seal: ||4.0|F-2024-0847|2024-11-15T14:32:00|01|30001000|264843.00|MXN|DNO150312AB9|APA190823KL5|...||')],
   ],
   fields: [
     { label: 'Invoice', value: 'F-2024-0847' },
@@ -67,6 +67,7 @@ const FADE_SLOW = 4500;
 const TIMINGS = { doc: 3500, highlight: 3500, table: 5000 };
 const ROW_H = 40;
 const TABLE_TOP = 32;
+const CARD_PAD = 28; // matches p-7 on both cards
 
 type Pos = { x: number; y: number };
 
@@ -111,8 +112,8 @@ export function UseCasesSection() {
         y: markRect.top - rect.top,
       });
       tableMap.set(item.idx, {
-        x: rect.width - (markRect.width * 1.3) - 16,
-        y: TABLE_TOP + row * ROW_H,
+        x: rect.width - CARD_PAD - (markRect.width * 1.3) - 16,
+        y: CARD_PAD + TABLE_TOP + row * ROW_H,
       });
     });
 
@@ -225,9 +226,17 @@ export function UseCasesSection() {
   return (
     <section
       id="use-cases"
-      className="py-16 md:py-24 overflow-hidden bg-background text-foreground"
+      className="relative pt-16 md:pt-24 pb-0 overflow-hidden bg-background text-foreground"
     >
-      <div className="container mx-auto px-4">
+      <div className="absolute left-0 right-0 bottom-0 pointer-events-none" style={{ top: '35%' }} aria-hidden="true">
+        <img
+          src="/images/typo-flow-whatwedo-pink.png"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-left"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(to_left,hsl(var(--background))_25%,transparent_50%)]" />
+      </div>
+      <div className="relative container mx-auto px-4">
         <Reveal>
           <h2 className="font-headline text-display font-extrabold tracking-tight text-foreground">
             What We Do
@@ -242,7 +251,7 @@ export function UseCasesSection() {
             <div>
 
               {/* Animation container */}
-              <div ref={animRef} className="relative max-w-3xl mx-auto" style={{ height: 460 }}>
+              <div ref={animRef} className="relative max-w-3xl ml-auto" style={{ height: 460 }}>
 
                 {/* ── LAYER 1: DOCUMENT CHROME ── */}
                 <div
@@ -254,7 +263,7 @@ export function UseCasesSection() {
                   }}
                 >
                   <div className="relative">
-                    <div className="rounded-sm bg-card p-5 md:p-7 shadow-2xl shadow-foreground/5">
+                    <div className="rounded-sm bg-card p-7 shadow-2xl shadow-foreground/5 overflow-hidden">
                       <p className="text-[10px] md:text-[11px] font-code text-primary/70 font-medium mb-5">
                         {uc.docTitle}
                       </p>
@@ -278,8 +287,9 @@ export function UseCasesSection() {
                                   className="rounded-[2px] px-[3px] py-[1px] font-medium"
                                   style={{
                                     backgroundColor: 'transparent',
-                                    visibility: crossfading ? 'visible' : 'hidden',
-                                    color: crossfading ? 'hsl(var(--foreground) / 0.9)' : 'inherit',
+                                    opacity: phase === 'doc' || crossfading ? 1 : 0,
+                                    transition: 'opacity 300ms ease',
+                                    color: 'hsl(var(--foreground) / 0.9)',
                                   }}
                                 >
                                   {seg.text}
@@ -347,13 +357,13 @@ export function UseCasesSection() {
                             ? 'scale(1.3)'
                             : 'translate(0, 0) scale(1)',
                         transformOrigin: 'left center',
-                        opacity: crossfading ? 0 : 1,
+                        opacity: crossfading || phase === 'doc' ? 0 : 1,
                         color: isTable
                           ? 'hsl(var(--foreground))'
                           : 'hsl(var(--foreground) / 0.9)',
                         transition: skipTransitionRef.current
                           ? 'none'
-                          : `transform ${FADE}ms cubic-bezier(0.25, 1, 0.5, 1), color ${FADE}ms ease`,
+                          : `transform ${FADE}ms cubic-bezier(0.25, 1, 0.5, 1), color ${FADE}ms ease, opacity 300ms ease`,
                       }}
                     >
                       {rawText}
@@ -363,13 +373,14 @@ export function UseCasesSection() {
 
                 {/* ── LAYER 3: TABLE CHROME ── */}
                 <div
-                  className="absolute inset-0 pointer-events-none"
+                  className="absolute left-0 right-0 top-0 pointer-events-none rounded-sm bg-card shadow-2xl shadow-foreground/5"
                   style={{
+                    height: CARD_PAD * 2 + TABLE_TOP + valueIndices.length * ROW_H,
                     opacity: isTable ? 1 : 0,
                     transition: `opacity ${FADE_SLOW}ms cubic-bezier(0.25, 1, 0.5, 1)`,
                   }}
                 >
-                  <div className="flex items-baseline justify-between" style={{ height: TABLE_TOP }}>
+                  <div className="relative flex items-baseline justify-between" style={{ height: CARD_PAD + TABLE_TOP, padding: `${CARD_PAD}px ${CARD_PAD}px 0` }}>
                     <p className="font-code text-[10px] tracking-widest uppercase text-muted-foreground">
                       Structured output
                     </p>
@@ -401,8 +412,8 @@ export function UseCasesSection() {
                         <span
                           className="absolute font-code text-xs text-muted-foreground whitespace-nowrap"
                           style={{
-                            left: 0,
-                            top: TABLE_TOP + row * ROW_H + 2,
+                            left: CARD_PAD,
+                            top: CARD_PAD + TABLE_TOP + row * ROW_H + 2,
                           }}
                         >
                           {field.label}
@@ -413,7 +424,7 @@ export function UseCasesSection() {
                             className="absolute font-code text-[9.5px] font-medium rounded-[2px] px-[3px] py-[1px] whitespace-nowrap"
                             style={{
                               left: tPos.x,
-                              top: TABLE_TOP + row * ROW_H,
+                              top: tPos.y,
                               transform: 'scale(1.3)',
                               transformOrigin: 'left center',
                               color: 'hsl(var(--foreground))',
@@ -423,9 +434,11 @@ export function UseCasesSection() {
                           </span>
                         )}
                         <span
-                          className="absolute left-0 right-0 border-b border-border"
+                          className="absolute border-b border-border"
                           style={{
-                            top: TABLE_TOP + row * ROW_H + 28,
+                            left: CARD_PAD,
+                            right: CARD_PAD,
+                            top: CARD_PAD + TABLE_TOP + row * ROW_H + 28,
                           }}
                         />
                       </div>
