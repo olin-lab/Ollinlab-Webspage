@@ -1,9 +1,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Upload, Image as ImageIcon, FileImage, X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 
 interface ReceiptUploaderProps {
   onUpload: (imageFile: File) => void;
@@ -38,11 +37,10 @@ export function ReceiptUploader({ onUpload }: ReceiptUploaderProps) {
 
   const handleImageSelect = (file: File) => {
     const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
-    
+
     if (validImageTypes.includes(file.type)) {
       setSelectedImage(file);
-      
-      // Create preview
+
       const reader = new FileReader();
       reader.onload = (e) => {
         setImagePreview(e.target?.result as string);
@@ -75,117 +73,81 @@ export function ReceiptUploader({ onUpload }: ReceiptUploaderProps) {
   };
 
   return (
-    <div className="space-y-6">
-
-      {/* Image Upload */}
-      <Card className="w-full max-w-4xl mx-auto">
-        <CardContent className="p-6">
-          {!selectedImage ? (
-            <div
-              className={`border-2 border-dashed rounded-lg p-12 text-center transition-colors ${
-                dragActive 
-                  ? 'border-primary bg-primary/5' 
-                  : 'border-border'
-              }`}
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-            >
-              <div className="space-y-4">
-                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto">
-                  <ImageIcon className="w-8 h-8 text-primary" />
-                </div>
-                
-                <div>
-                  <h3 className="text-lg font-semibold mb-2">Upload Receipt Image</h3>
-                  <p className="text-foreground/60 mb-4">
-                    Drag and drop your receipt screenshot or image here, or click to browse
-                  </p>
-                  
-                  <Button onClick={() => fileInputRef.current?.click()}>
-                    <Upload className="w-4 h-4 mr-2" />
-                    Choose Image
-                  </Button>
-                  
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileInputChange}
-                    className="hidden"
-                  />
-                </div>
-                
-                <p className="text-xs text-foreground/40">
-                  Supports: PNG, JPG, GIF, BMP, WebP up to 10MB
-                </p>
-              </div>
+    <div className="space-y-8">
+      {!selectedImage ? (
+        <div
+          role="button"
+          tabIndex={0}
+          className={`relative border rounded-md p-10 md:p-14 transition-colors cursor-pointer ${
+            dragActive
+              ? 'border-primary bg-primary/[0.02]'
+              : 'border-border hover:border-primary/30'
+          }`}
+          onDragEnter={handleDrag}
+          onDragLeave={handleDrag}
+          onDragOver={handleDrag}
+          onDrop={handleDrop}
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click(); }}
+        >
+          <div className="space-y-4">
+            <Upload className="w-5 h-5 text-muted-foreground" />
+            <div>
+              <p className="text-sm font-medium text-primary">
+                Drop a receipt image here, or click to browse
+              </p>
+              <p className="font-code text-[11px] text-muted-foreground mt-2">
+                PNG, JPG, GIF, BMP, WebP up to 10 MB
+              </p>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Selected Image</h3>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={removeImage}
-                  className="text-red-600 hover:text-red-700"
-                >
-                  <X className="w-4 h-4 mr-1" />
-                  Remove
-                </Button>
-              </div>
-              
-              <div className="bg-muted rounded-lg p-4">
-                <div className="flex items-start space-x-4">
-                  <div className="flex-shrink-0">
-                    <FileImage className="w-8 h-8 text-primary" />
-                  </div>
-                  <div className="flex-grow">
-                    <p className="font-medium">{selectedImage.name}</p>
-                    <p className="text-sm text-foreground/60">
-                      {(selectedImage.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
-                  </div>
-                </div>
-                
-                {imagePreview && (
-                  <div className="mt-4">
-                    <p className="text-sm font-medium mb-2">Preview:</p>
-                    <div className="bg-white rounded border p-2 max-w-md mx-auto">
-                      <img
-                        src={imagePreview}
-                        alt="Receipt preview"
-                        className="w-full h-auto max-h-64 object-contain rounded"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileInputChange}
+            className="hidden"
+          />
+        </div>
+      ) : (
+        <div className="border rounded-md p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-code text-sm text-primary truncate">{selectedImage.name}</p>
+              <p className="font-code text-[11px] text-muted-foreground mt-1">
+                {(selectedImage.size / 1024 / 1024).toFixed(2)} MB
+              </p>
+            </div>
+            <button
+              onClick={removeImage}
+              className="flex-shrink-0 p-1 text-muted-foreground hover:text-primary transition-colors"
+              aria-label="Remove image"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {imagePreview && (
+            <div className="mt-5 bg-muted/30 rounded p-3">
+              <img
+                src={imagePreview}
+                alt="Receipt preview"
+                className="w-full h-auto max-h-56 object-contain rounded"
+              />
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      )}
 
-      {/* Submit Button */}
-      <div className="text-center">
-        <Button
-          size="lg"
-          onClick={handleSubmit}
-          disabled={!selectedImage}
-          className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-md transition-transform hover:scale-105 disabled:hover:scale-100"
-        >
-          <ImageIcon className="w-5 h-5 mr-2" />
-          Analyze Image with AI
-        </Button>
-        
-        {selectedImage && (
-          <p className="text-xs text-foreground/60 mt-2">
-            AI will extract and structure text from your image
-          </p>
-        )}
-      </div>
+      <Button
+        size="lg"
+        onClick={handleSubmit}
+        disabled={!selectedImage}
+        className="bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-40"
+      >
+        Analyze Receipt
+      </Button>
     </div>
   );
 }

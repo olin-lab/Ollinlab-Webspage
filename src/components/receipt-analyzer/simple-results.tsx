@@ -1,20 +1,7 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  RotateCcw, 
-  Download, 
-  FileJson, 
-  FileSpreadsheet, 
-  FileX,
-  FileText,
-  Calendar,
-  DollarSign,
-  Building
-} from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 
 interface Transaction {
   price: number;
@@ -32,13 +19,13 @@ interface SimpleResultsProps {
   description: string;
   filename: string;
   onReset: () => void;
+  imageUrl?: string | null;
 }
 
-export function SimpleResults({ description, filename, onReset }: SimpleResultsProps) {
-  // Try to parse the description as JSON to see if it's receipt data
+export function SimpleResults({ description, filename, onReset, imageUrl }: SimpleResultsProps) {
   let receiptData: ReceiptData | null = null;
   let isReceiptData = false;
-  
+
   try {
     const parsed = JSON.parse(description);
     if (parsed.issuer && parsed.issue_date && typeof parsed.total === 'number' && Array.isArray(parsed.transactions)) {
@@ -46,7 +33,7 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
       isReceiptData = true;
     }
   } catch {
-    // Not JSON or not receipt format, keep as text
+    // Not JSON or not receipt format
   }
 
   const downloadJSON = () => {
@@ -62,12 +49,11 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
 
   const downloadCSV = () => {
     let csvContent = '';
-    
+
     if (isReceiptData && receiptData) {
-      // Create table format with each transaction as a row
       const headers = ['Issuer', 'Issue Date', 'Total', 'Service', 'Price'];
       csvContent = headers.join(',') + '\n';
-      
+
       receiptData.transactions.forEach(transaction => {
         const row = [
           `"${receiptData.issuer}"`,
@@ -79,10 +65,9 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
         csvContent += row.join(',') + '\n';
       });
     } else {
-      // Simple text export
       csvContent = 'Content\n"' + description.replace(/"/g, '""') + '"';
     }
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -94,27 +79,27 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
 
   const downloadXML = () => {
     let xmlContent = '';
-    
+
     if (isReceiptData && receiptData) {
       xmlContent = `<?xml version="1.0" encoding="UTF-8"?>\n<receipt>\n`;
       xmlContent += `  <issuer>${receiptData.issuer}</issuer>\n`;
       xmlContent += `  <issue_date>${receiptData.issue_date}</issue_date>\n`;
       xmlContent += `  <total>${receiptData.total}</total>\n`;
       xmlContent += `  <transactions>\n`;
-      
+
       receiptData.transactions.forEach(transaction => {
         xmlContent += `    <transaction>\n`;
         xmlContent += `      <service>${transaction.service}</service>\n`;
         xmlContent += `      <price>${transaction.price}</price>\n`;
         xmlContent += `    </transaction>\n`;
       });
-      
+
       xmlContent += `  </transactions>\n`;
       xmlContent += `</receipt>`;
     } else {
       xmlContent = `<?xml version="1.0" encoding="UTF-8"?>\n<content>${description}</content>`;
     }
-    
+
     const blob = new Blob([xmlContent], { type: 'application/xml' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -125,14 +110,12 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
   };
 
   const downloadExcel = () => {
-    // For Excel, we'll create a CSV that Excel can open properly
     let csvContent = '';
-    
+
     if (isReceiptData && receiptData) {
-      // Create table format with each transaction as a row
       const headers = ['Issuer', 'Issue Date', 'Total', 'Service', 'Price'];
       csvContent = headers.join('\t') + '\n';
-      
+
       receiptData.transactions.forEach(transaction => {
         const row = [
           receiptData.issuer,
@@ -146,7 +129,7 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
     } else {
       csvContent = 'Content\n' + description;
     }
-    
+
     const blob = new Blob([csvContent], { type: 'application/vnd.ms-excel' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -157,158 +140,122 @@ export function SimpleResults({ description, filename, onReset }: SimpleResultsP
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="text-center">
-        <h2 className="text-2xl font-bold text-primary mb-2">
-          Analysis Complete!
-        </h2>
-        <p className="text-foreground/60">
-          {isReceiptData ? 'Receipt data structured and ready for download' : "Here's what Gemini AI sees in your image"}
-        </p>
+    <div className="space-y-8">
+      {/* Header row */}
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="font-code text-xs tracking-widest uppercase text-muted-foreground mb-1">
+            Analysis Complete
+          </p>
+          <p className="font-code text-[11px] text-muted-foreground">
+            {filename}
+          </p>
+        </div>
+        <button
+          onClick={onReset}
+          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Analyze another
+        </button>
       </div>
 
-      {/* Download Buttons */}
-      {isReceiptData && (
-        <div className="flex flex-wrap justify-center gap-3 mb-6">
-          <Button onClick={downloadJSON} className="bg-blue-600 hover:bg-blue-700">
-            <FileJson className="w-4 h-4 mr-2" />
-            JSON
-          </Button>
-          <Button onClick={downloadCSV} variant="outline">
-            <FileSpreadsheet className="w-4 h-4 mr-2" />
-            CSV
-          </Button>
-          <Button onClick={downloadXML} variant="outline">
-            <FileX className="w-4 h-4 mr-2" />
-            XML
-          </Button>
-          <Button onClick={downloadExcel} variant="outline">
-            <FileText className="w-4 h-4 mr-2" />
-            Excel
-          </Button>
-        </div>
-      )}
-
-      {/* Results */}
       {isReceiptData && receiptData ? (
-        <Tabs defaultValue="structured" className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
-            <TabsList className="grid w-full max-w-md grid-cols-2">
-              <TabsTrigger value="structured">Structured View</TabsTrigger>
-              <TabsTrigger value="raw">Raw JSON</TabsTrigger>
-            </TabsList>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onReset}
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Analyze Another
+        <>
+          {/* Receipt metadata */}
+          <div className="grid grid-cols-3 gap-px bg-border rounded-md overflow-hidden">
+            <div className="bg-background p-4">
+              <p className="font-code text-[10px] tracking-wider uppercase text-muted-foreground mb-1">Issuer</p>
+              <p className="text-sm font-medium text-primary">{receiptData.issuer}</p>
+            </div>
+            <div className="bg-background p-4">
+              <p className="font-code text-[10px] tracking-wider uppercase text-muted-foreground mb-1">Date</p>
+              <p className="text-sm font-medium text-primary">{receiptData.issue_date}</p>
+            </div>
+            <div className="bg-background p-4">
+              <p className="font-code text-[10px] tracking-wider uppercase text-muted-foreground mb-1">Total</p>
+              <p className="text-sm font-medium text-primary font-code">${receiptData.total.toFixed(2)}</p>
+            </div>
+          </div>
+
+          {/* Transactions table */}
+          <div className="border rounded-md overflow-hidden">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b bg-muted/30">
+                  <th className="text-left p-3 font-code text-[10px] tracking-wider uppercase text-muted-foreground font-medium">Service</th>
+                  <th className="text-right p-3 font-code text-[10px] tracking-wider uppercase text-muted-foreground font-medium">Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {receiptData.transactions.map((transaction, index) => (
+                  <tr key={index} className="border-b last:border-b-0">
+                    <td className="p-3 text-sm">{transaction.service}</td>
+                    <td className="p-3 text-sm text-right font-code tabular-nums">${transaction.price.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t bg-muted/20">
+                  <td className="p-3 text-sm font-medium">Total</td>
+                  <td className="p-3 text-sm text-right font-code font-medium tabular-nums">${receiptData.total.toFixed(2)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          {/* Download row */}
+          <div className="flex items-center gap-3">
+            <span className="font-code text-[10px] tracking-wider uppercase text-muted-foreground mr-1">Export</span>
+            <Button variant="outline" size="sm" onClick={downloadJSON} className="text-xs h-8">
+              <Download className="w-3 h-3 mr-1.5" />
+              JSON
+            </Button>
+            <Button variant="outline" size="sm" onClick={downloadCSV} className="text-xs h-8">
+              <Download className="w-3 h-3 mr-1.5" />
+              CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={downloadXML} className="text-xs h-8">
+              <Download className="w-3 h-3 mr-1.5" />
+              XML
+            </Button>
+            <Button variant="outline" size="sm" onClick={downloadExcel} className="text-xs h-8">
+              <Download className="w-3 h-3 mr-1.5" />
+              Excel
             </Button>
           </div>
 
-          <TabsContent value="structured" className="space-y-6">
-            {/* Receipt Summary Cards */}
-            <div className="grid md:grid-cols-3 gap-4">
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <Building className="w-8 h-8 mx-auto mb-2 text-primary" />
-                  <p className="text-sm text-foreground/60 mb-1">Issuer</p>
-                  <p className="font-medium">{receiptData.issuer}</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <Calendar className="w-8 h-8 mx-auto mb-2 text-primary" />
-                  <p className="text-sm text-foreground/60 mb-1">Date</p>
-                  <p className="font-medium">{receiptData.issue_date}</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardContent className="p-4 text-center">
-                  <DollarSign className="w-8 h-8 mx-auto mb-2 text-green-600" />
-                  <p className="text-sm text-foreground/60 mb-1">Total</p>
-                  <p className="font-bold text-lg text-green-600">${receiptData.total.toFixed(2)}</p>
-                </CardContent>
-              </Card>
+          {/* Raw JSON (collapsed) */}
+          <details className="group">
+            <summary className="font-code text-[10px] tracking-wider uppercase text-muted-foreground cursor-pointer hover:text-primary transition-colors select-none">
+              Raw JSON
+            </summary>
+            <div className="mt-3 bg-muted/20 border rounded-md p-4 overflow-x-auto">
+              <pre className="font-code text-xs text-muted-foreground leading-relaxed">
+                {JSON.stringify(receiptData, null, 2)}
+              </pre>
             </div>
-
-            {/* Transactions Table */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl">Transactions</CardTitle>
-                <p className="text-sm text-foreground/60">File: {filename}</p>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-3 font-medium">Service</th>
-                        <th className="text-right p-3 font-medium">Price</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {receiptData.transactions.map((transaction, index) => (
-                        <tr key={index} className="border-b hover:bg-muted/50">
-                          <td className="p-3">{transaction.service}</td>
-                          <td className="p-3 text-right font-mono">${transaction.price.toFixed(2)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr className="border-t-2 font-bold">
-                        <td className="p-3">Total</td>
-                        <td className="p-3 text-right font-mono">${receiptData.total.toFixed(2)}</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="raw">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl">Raw JSON Data</CardTitle>
-                <p className="text-sm text-foreground/60">File: {filename}</p>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-muted/30 rounded-lg p-6">
-                  <pre className="text-sm overflow-x-auto">
-                    {JSON.stringify(receiptData, null, 2)}
-                  </pre>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+          </details>
+        </>
       ) : (
-        <Card className="max-w-4xl mx-auto">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xl">Image Analysis</CardTitle>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onReset}
-              >
-                <RotateCcw className="w-4 h-4 mr-2" />
-                Analyze Another
-              </Button>
+        <>
+          {/* Plain text result */}
+          <div className="border rounded-md p-6">
+            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+              {description}
+            </p>
+          </div>
+
+          {imageUrl && (
+            <div className="bg-muted/20 rounded-md p-3">
+              <img
+                src={imageUrl}
+                alt="Analyzed receipt"
+                className="w-full h-auto max-h-64 object-contain rounded"
+              />
             </div>
-            <p className="text-sm text-foreground/60">File: {filename}</p>
-          </CardHeader>
-          <CardContent>
-            <div className="bg-muted/30 rounded-lg p-6">
-              <p className="text-foreground leading-relaxed whitespace-pre-wrap">
-                {description}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+          )}
+        </>
       )}
     </div>
   );
