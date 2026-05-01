@@ -101,7 +101,7 @@ function ActOpen() {
           letterSpacing: '0.18em', textTransform: 'uppercase' as const,
           marginBottom: 28, opacity: eyebrowOp,
         }}>
-          / Hoy
+          / Today
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 128, fontWeight: 600,
@@ -109,15 +109,15 @@ function ActOpen() {
           opacity: titleOp,
           transform: `translateY(${(1 - titleOp) * 16}px)`,
         }}>
-          Una persona.<br />
-          Una tarea.<br />
-          <span style={{ color: MUTED }}>Una a la vez.</span>
+          One person.<br />
+          One task.<br />
+          <span style={{ color: MUTED }}>One at a time.</span>
         </div>
         <div style={{
           marginTop: 40, fontFamily: SANS, fontSize: 22, color: MUTED,
           fontWeight: 300, lineHeight: 1.6, maxWidth: 560, opacity: subOp,
         }}>
-          Tu equipo trabaja. Pero el trabajo no escala.
+          Your team works. But the work doesn&#39;t scale.
         </div>
       </div>
 
@@ -132,11 +132,11 @@ function ActOpen() {
           fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.04em',
           display: 'flex', justifyContent: 'space-between',
         }}>
-          <span>tarea_001</span>
-          <span style={{ color: PRIMARY }}>● activa</span>
+          <span>task_001</span>
+          <span style={{ color: PRIMARY }}>● active</span>
         </div>
         <div style={{ fontFamily: SANS, fontSize: 18, color: PRIMARY, fontWeight: 500, letterSpacing: '-0.01em' }}>
-          Procesar factura
+          Process invoice
         </div>
         <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED }}>
           ~ 8 min · manual
@@ -181,13 +181,13 @@ function ActOverload() {
           fontFamily: MONO, fontSize: 13, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / Llega el volumen
+          / Volume arrives
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 100, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          El proceso manual <span style={{ color: MUTED }}>colapsa.</span>
+          The manual process <span style={{ color: MUTED }}>collapses.</span>
         </div>
       </div>
 
@@ -198,19 +198,19 @@ function ActOverload() {
           fontFamily: MONO, fontSize: 12, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 14,
         }}>
-          Tareas pendientes
+          Tasks pending
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 168, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.04em', lineHeight: 0.85,
           fontVariantNumeric: 'tabular-nums',
         }}>
-          {counter.toLocaleString('es-MX')}
+          {counter.toLocaleString('en-US')}
         </div>
         <div style={{
           fontFamily: MONO, fontSize: 12, color: MUTED, letterSpacing: '0.04em', marginTop: 14,
         }}>
-          ↑ creciendo · cada minuto
+          ↑ growing · every minute
         </div>
       </div>
 
@@ -221,7 +221,7 @@ function ActOverload() {
           const y = lerp(task.y, task.targetY - 540, fall);
           const settled = clamp((t - task.delay - 1.0) / 0.5, 0, 1);
           const jitter = settled > 0 ? Math.sin(t * 8 + i) * 1.0 : 0;
-          const labels = ['Factura recibida', 'Solicitud cliente', 'Aprobación pendiente', 'Validar datos'];
+          const labels = ['Invoice received', 'Client request', 'Pending approval', 'Validate data'];
 
           return (
             <div key={i} style={{
@@ -255,23 +255,23 @@ function ActMap() {
   const { localTime: t } = useSprite();
 
   const quotes = [
-    { x: 760, y: 220, text: '"yo le mando WhatsApp a Ana"', delay: 0.4, w: 360 },
-    { x: 1240, y: 320, text: '"depende del Excel de Carlos"', delay: 0.7, w: 340 },
-    { x: 820, y: 460, text: '"a veces se me olvida revisar"', delay: 1.0, w: 340 },
-    { x: 1280, y: 560, text: '"copio y pego desde el PDF"', delay: 1.3, w: 320 },
-    { x: 880, y: 700, text: '"Marisol aprueba de palabra"', delay: 1.6, w: 340 },
+    { x: 760, y: 220, text: '"I send it to Ana on WhatsApp"', delay: 0.4, w: 360 },
+    { x: 1240, y: 320, text: '"it depends on Carlos\'s spreadsheet"', delay: 0.7, w: 380 },
+    { x: 820, y: 460, text: '"sometimes I forget to check"', delay: 1.0, w: 340 },
+    { x: 1280, y: 560, text: '"I copy and paste from the PDF"', delay: 1.3, w: 340 },
+    { x: 880, y: 700, text: '"Marisol approves verbally"', delay: 1.6, w: 340 },
   ];
 
   const assembleStart = 3.0;
   const nodes = [
-    { id: 'a', label: 'Solicitud', fx: 820, fy: 280, w: 200, h: 60 },
+    { id: 'a', label: 'Request', fx: 820, fy: 280, w: 200, h: 60 },
     { id: 'b', label: 'Email', fx: 1080, fy: 280, w: 200, h: 60 },
     { id: 'c', label: 'WhatsApp', fx: 1340, fy: 280, w: 200, h: 60 },
     { id: 'd', label: 'PDF / scan', fx: 820, fy: 420, w: 200, h: 60 },
-    { id: 'e', label: 'Captura', fx: 1080, fy: 420, w: 200, h: 60 },
-    { id: 'f', label: 'Aprobación', fx: 1340, fy: 420, w: 200, h: 60 },
-    { id: 'g', label: 'Registro', fx: 950, fy: 560, w: 200, h: 60 },
-    { id: 'h', label: 'Notificar', fx: 1210, fy: 560, w: 200, h: 60 },
+    { id: 'e', label: 'Data entry', fx: 1080, fy: 420, w: 200, h: 60 },
+    { id: 'f', label: 'Approval', fx: 1340, fy: 420, w: 200, h: 60 },
+    { id: 'g', label: 'Record', fx: 950, fy: 560, w: 200, h: 60 },
+    { id: 'h', label: 'Notify', fx: 1210, fy: 560, w: 200, h: 60 },
   ];
   const edges: [string, string][] = [
     ['a', 'b'], ['b', 'c'], ['a', 'd'], ['b', 'e'], ['c', 'f'],
@@ -287,20 +287,20 @@ function ActMap() {
           fontFamily: MONO, fontSize: 13, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / 01 — Mapeamos
+          / 01 — Map
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 88, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          Cómo trabajan,<br />de verdad.
+          How they actually<br />work.
         </div>
         <div style={{
           marginTop: 28, fontFamily: SANS, fontSize: 20, color: MUTED,
           lineHeight: 1.6, maxWidth: 480, fontWeight: 300,
         }}>
-          Entrevistamos al equipo. No el organigrama —
-          el flujo real, en sus propias palabras.
+          We interview the team. Not the org chart;
+          the real workflow, in their own words.
         </div>
       </div>
 
@@ -378,14 +378,14 @@ function ActOptimize() {
   const { localTime: t } = useSprite();
 
   const nodes = [
-    { id: 'a', label: 'Solicitud', fx: 820, fy: 280, w: 200, h: 60, kind: 'human' },
+    { id: 'a', label: 'Request', fx: 820, fy: 280, w: 200, h: 60, kind: 'human' },
     { id: 'b', label: 'Email', fx: 1080, fy: 280, w: 200, h: 60, kind: 'ai' },
     { id: 'c', label: 'WhatsApp', fx: 1340, fy: 280, w: 200, h: 60, kind: 'flag' },
     { id: 'd', label: 'PDF / scan', fx: 820, fy: 420, w: 200, h: 60, kind: 'ai' },
-    { id: 'e', label: 'Captura', fx: 1080, fy: 420, w: 200, h: 60, kind: 'flag' },
-    { id: 'f', label: 'Aprobación', fx: 1340, fy: 420, w: 200, h: 60, kind: 'human' },
-    { id: 'g', label: 'Registro', fx: 950, fy: 560, w: 200, h: 60, kind: 'ai' },
-    { id: 'h', label: 'Notificar', fx: 1210, fy: 560, w: 200, h: 60, kind: 'ai' },
+    { id: 'e', label: 'Data entry', fx: 1080, fy: 420, w: 200, h: 60, kind: 'flag' },
+    { id: 'f', label: 'Approval', fx: 1340, fy: 420, w: 200, h: 60, kind: 'human' },
+    { id: 'g', label: 'Record', fx: 950, fy: 560, w: 200, h: 60, kind: 'ai' },
+    { id: 'h', label: 'Notify', fx: 1210, fy: 560, w: 200, h: 60, kind: 'ai' },
   ];
 
   const splitStart = 2.6;
@@ -413,20 +413,20 @@ function ActOptimize() {
           fontFamily: MONO, fontSize: 13, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / 02 — Optimizamos
+          / 02 — Optimize
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 88, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          Qué automatiza,<br />qué se queda humano.
+          What automates,<br />what stays human.
         </div>
         <div style={{
           marginTop: 28, fontFamily: SANS, fontSize: 20, color: MUTED,
           lineHeight: 1.6, maxWidth: 480, fontWeight: 300,
         }}>
-          Detectamos cuellos de botella, validaciones manuales,
-          aprobaciones por WhatsApp. Decidimos qué cede el sistema.
+          We find bottlenecks, manual validations,
+          approvals over WhatsApp. We decide what the system takes over.
         </div>
       </div>
 
@@ -439,7 +439,7 @@ function ActOptimize() {
             display: 'flex', alignItems: 'center', gap: 10,
           }}>
             <span style={{ width: 8, height: 8, borderRadius: '50%', background: PRIMARY }} />
-            Humano
+            Human
           </div>
           <div style={{
             position: 'absolute', left: 1180, top: 240,
@@ -448,7 +448,7 @@ function ActOptimize() {
             display: 'flex', alignItems: 'center', gap: 10,
           }}>
             <span style={{ width: 8, height: 8, background: PRIMARY }} />
-            Sistema
+            System
           </div>
           <div style={{
             position: 'absolute', left: 1100, top: 280,
@@ -487,8 +487,8 @@ function ActOptimize() {
       })}
 
       {[
-        { x: 1340 + 210, y: 280, text: 'canal no estructurado' },
-        { x: 1080 + 210, y: 420, text: 'captura manual' },
+        { x: 1340 + 210, y: 280, text: 'unstructured channel' },
+        { x: 1080 + 210, y: 420, text: 'manual data entry' },
       ].map((f, i) => {
         const op = fadeIn(t, 0.7 + i * 0.4, 0.5) * fadeOut(t, splitStart, 0.5);
         return (
@@ -523,18 +523,18 @@ function ActBuild() {
   ];
 
   const docs = useMemo(() => Array.from({ length: 14 }, (_, i) => ({
-    label: ['factura.pdf', 'whatsapp.txt', 'scan.jpg', 'email.eml', 'form.pdf'][i % 5],
+    label: ['invoice.pdf', 'message.txt', 'scan.jpg', 'email.eml', 'form.pdf'][i % 5],
     delay: 0.4 + i * 0.45,
     lane: i % 3,
   })), []);
 
   const rows = [
-    { id: 'INV-4821', vendor: 'Materiales SA', amount: '$ 18,420', date: '12 abr', ok: true },
-    { id: 'INV-4822', vendor: 'Logística Norte', amount: '$  3,250', date: '13 abr', ok: true },
-    { id: 'INV-4823', vendor: 'Servicios MX', amount: '$ 11,990', date: '14 abr', ok: true },
-    { id: 'INV-4824', vendor: 'Almacén Central', amount: '$  7,180', date: '15 abr', ok: false },
-    { id: 'INV-4825', vendor: 'Distribuidora B', amount: '$ 22,640', date: '15 abr', ok: true },
-    { id: 'INV-4826', vendor: 'Empaques GR', amount: '$  4,470', date: '16 abr', ok: true },
+    { id: 'INV-4821', vendor: 'Materials SA', amount: '$ 18,420', date: 'Apr 12', ok: true },
+    { id: 'INV-4822', vendor: 'North Logistics', amount: '$  3,250', date: 'Apr 13', ok: true },
+    { id: 'INV-4823', vendor: 'Services MX', amount: '$ 11,990', date: 'Apr 14', ok: true },
+    { id: 'INV-4824', vendor: 'Central Storage', amount: '$  7,180', date: 'Apr 15', ok: false },
+    { id: 'INV-4825', vendor: 'Distributor B', amount: '$ 22,640', date: 'Apr 15', ok: true },
+    { id: 'INV-4826', vendor: 'Packaging GR', amount: '$  4,470', date: 'Apr 16', ok: true },
   ];
 
   const tableX = 1380, tableY = 280;
@@ -556,20 +556,20 @@ function ActBuild() {
           fontFamily: MONO, fontSize: 13, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / 03 — Construimos
+          / 03 — Build
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 88, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          El sistema<br />corre solo.
+          The system<br />runs itself.
         </div>
         <div style={{
           marginTop: 28, fontFamily: SANS, fontSize: 20, color: MUTED,
           lineHeight: 1.6, maxWidth: 460, fontWeight: 300,
         }}>
-          Documentos entran, datos estructurados salen.
-          Confiables, auditables, hacia las herramientas que ya usan.
+          Documents in, structured data out.
+          Reliable, auditable, into the tools you already use.
         </div>
       </div>
 
@@ -613,7 +613,7 @@ function ActBuild() {
           }} />
           <span style={{ color: VP_TEXT_MID }}>system.online</span>
           <span style={{ color: VP_BORDER }}>|</span>
-          <span>throughput · 4,800 / día</span>
+          <span>throughput · 4,800 / day</span>
           <span style={{ color: VP_BORDER }}>|</span>
           <span>latency · 1.2s</span>
           <span style={{ color: VP_BORDER }}>|</span>
@@ -712,7 +712,7 @@ function ActBuild() {
           letterSpacing: '0.16em', textTransform: 'uppercase' as const,
           background: 'hsl(240 10% 11%)',
         }}>
-          {['ID', 'Proveedor', 'Monto', 'Fecha', ''].map((h, i) => (
+          {['ID', 'Vendor', 'Amount', 'Date', ''].map((h, i) => (
             <div key={i} style={{
               width: colW[i], padding: '0 10px',
               display: 'flex', alignItems: 'center',
@@ -753,7 +753,7 @@ function ActBuild() {
             fontFamily: MONO, fontSize: 10, color: VP_TEXT,
             letterSpacing: '0.16em', textTransform: 'uppercase' as const, marginBottom: 12,
           }}>
-            ↳ entregado a
+            ↳ delivered to
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' as const }}>
             {['ERP', 'Postgres', 'Slack', 'Sheets', 'Email'].map((tool, i) => (
@@ -796,14 +796,14 @@ function ActScale() {
           fontFamily: MONO, fontSize: 13, color: MUTED,
           letterSpacing: '0.22em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / El resultado
+          / The result
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 84, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.1,
         }}>
-          La misma empresa.<br />
-          <span style={{ color: MUTED }}>Otra escala.</span>
+          Same company.<br />
+          <span style={{ color: MUTED }}>Different scale.</span>
         </div>
       </div>
 
@@ -819,7 +819,7 @@ function ActScale() {
             fontFamily: MONO, fontSize: 12, color: MUTED,
             letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 14,
           }}>
-            Antes · manual
+            Before · manual
           </div>
           <div style={{
             fontFamily: SANS, fontSize: 168, fontWeight: 600,
@@ -832,7 +832,7 @@ function ActScale() {
             fontFamily: MONO, fontSize: 12, color: MUTED,
             letterSpacing: '0.16em', textTransform: 'uppercase' as const, marginTop: 12,
           }}>
-            facturas / día
+            documents / day
           </div>
         </div>
 
@@ -853,20 +853,20 @@ function ActScale() {
             fontFamily: MONO, fontSize: 12, color: PRIMARY,
             letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 14,
           }}>
-            Después · sistema
+            After · system
           </div>
           <div style={{
             fontFamily: SANS, fontSize: 168, fontWeight: 600,
             color: PRIMARY, letterSpacing: '-0.04em', lineHeight: 0.85,
             fontVariantNumeric: 'tabular-nums',
           }}>
-            {after.toLocaleString('es-MX')}
+            {after.toLocaleString('en-US')}
           </div>
           <div style={{
             fontFamily: MONO, fontSize: 12, color: PRIMARY,
             letterSpacing: '0.16em', textTransform: 'uppercase' as const, marginTop: 12,
           }}>
-            facturas / día
+            documents / day
           </div>
         </div>
       </div>
@@ -876,7 +876,7 @@ function ActScale() {
         textAlign: 'center' as const, opacity: captionOp,
         fontFamily: SANS, fontSize: 22, color: MUTED, fontWeight: 300,
       }}>
-        Mismo equipo. Sin contratar. Sin caos.
+        Same team. No new hires. No chaos.
       </div>
     </>
   );
@@ -901,7 +901,7 @@ function ActEnd() {
         letterSpacing: '0.26em', textTransform: 'uppercase' as const,
         marginBottom: 36, opacity: eyebrowOp,
       }}>
-        Mapeamos · Optimizamos · Construimos
+        Map · Optimize · Build
       </div>
       <div style={{
         fontFamily: BRAND, fontSize: 168, fontWeight: 800,
@@ -914,7 +914,7 @@ function ActEnd() {
         marginTop: 32, fontFamily: SANS, fontSize: 26,
         fontWeight: 400, color: MUTED, opacity: subOp, letterSpacing: '-0.005em',
       }}>
-        De manual a sistema. Determinístico. Auditable.
+        From manual to system. Deterministic. Auditable.
       </div>
     </div>
   );
@@ -925,11 +925,11 @@ function ActEnd() {
 // ═══════════════════════════════════════════════════════════════
 function StepCounter({ t }: { t: number }) {
   const steps = [
-    { label: 'Hoy', start: 0, end: 8 },
-    { label: 'Mapear', start: 8, end: 14 },
-    { label: 'Optimizar', start: 14, end: 20 },
-    { label: 'Construir', start: 20, end: 28 },
-    { label: 'Escalar', start: 28, end: 38 },
+    { label: 'Today', start: 0, end: 8 },
+    { label: 'Map', start: 8, end: 14 },
+    { label: 'Optimize', start: 14, end: 20 },
+    { label: 'Build', start: 20, end: 28 },
+    { label: 'Scale', start: 28, end: 38 },
   ];
   const active = steps.findIndex(s => t >= s.start && t < s.end);
 
