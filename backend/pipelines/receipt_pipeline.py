@@ -1,5 +1,9 @@
+import logging
+
 from prompts.receipt_prompts import RECEIPT_VALIDATION_PROMPT, RECEIPT_PROMPT
 from schemas.receipt_schemas import ReceiptValidationSchema, ReceiptSchema
+
+logger = logging.getLogger(__name__)
 
 class ReceiptPipeline:
     
@@ -18,17 +22,17 @@ class ReceiptPipeline:
             
             # Get file URI
             file_uri = upload_result['results'][0]['result']['file_uri']
-            print(f"✅ Successfully uploaded file with URI: {file_uri}")
+            logger.debug(f"✅ Successfully uploaded file with URI: {file_uri}")
             
             # Validate receipt
             result = self.receipt_validation(file_uri)
-            print(result)
+            logger.debug(result)
             
             if result['document_type'] != 'receipt':
                 return "The Document You Uploaded Is Not A Receipt, Please Upload A Receipt."
             else:
                 result = self.extract_info(file_uri)
-                print(result)
+                logger.debug(result)
                 return result
                 
         finally:

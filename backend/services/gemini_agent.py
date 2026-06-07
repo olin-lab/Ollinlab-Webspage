@@ -1,10 +1,13 @@
 import json
+import logging
 import time
 from typing import Dict, Any, List, Optional, Union
 import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor
 from google import genai
 from config import GEMINI_API_KEY, DEFAULT_TIMEOUT, DEFAULT_MAX_RETRIES
+
+logger = logging.getLogger(__name__)
 
 class GeminiClient():
     
@@ -49,7 +52,7 @@ class GeminiClient():
             return True
             
         except Exception as e:
-            print(f"Error creating session: {str(e)}")
+            logger.debug(f"Error creating session: {str(e)}")
             return False
     
     def upload_files(self, file_paths: Union[str, List[str]], display_names: Optional[Union[str, List[str]]] = None) -> Dict[str, Any]:
@@ -217,20 +220,20 @@ class GeminiClient():
                     except concurrent.futures.TimeoutError:
                         future.cancel()
                         if attempt < max_retries - 1:
-                            print(f"Timeout on attempt {attempt + 1}, retrying...")
+                            logger.debug(f"Timeout on attempt {attempt + 1}, retrying...")
                             time.sleep(2 ** attempt)  # Exponential backoff
                         else:
                             return {'error': f'Request timed out after {timeout} seconds'}
                 
                 if attempt < max_retries - 1:
                     wait_time = 2 ** attempt 
-                    print(f"Error on attempt {attempt + 1}, retrying in {wait_time} seconds...")
+                    logger.debug(f"Error on attempt {attempt + 1}, retrying in {wait_time} seconds...")
                     time.sleep(wait_time)
             
             except Exception as e:
                 if attempt < max_retries - 1:
                     wait_time = 2 ** attempt
-                    print(f"Exception on attempt {attempt + 1}: {str(e)}, retrying in {wait_time} seconds...")
+                    logger.debug(f"Exception on attempt {attempt + 1}: {str(e)}, retrying in {wait_time} seconds...")
                     time.sleep(wait_time)
                 else:
                     return {'error': str(e)}
@@ -424,7 +427,7 @@ class GeminiClient():
             # List all files on Gemini's servers
             all_files = self.client.files.list()
             
-            print(f"Found {len(all_files)} files on Gemini servers")
+            logger.debug(f"Found {len(all_files)} files on Gemini servers")
             
             # Delete each file
             for file_obj in all_files:
@@ -436,7 +439,7 @@ class GeminiClient():
                         'status': 'deleted'
                     })
                     total_deleted += 1
-                    print(f"  ✅ Deleted: {file_obj.display_name}")
+                    logger.debug(f"  ✅ Deleted: {file_obj.display_name}")
                     
                 except Exception as e:
                     cleanup_results.append({
@@ -445,7 +448,7 @@ class GeminiClient():
                         'status': 'error',
                         'error': str(e)
                     })
-                    print(f"  ❌ Failed to delete: {file_obj.display_name} - {str(e)}")
+                    logger.debug(f"  ❌ Failed to delete: {file_obj.display_name} - {str(e)}")
             
             return {
                 'success': True,
@@ -510,7 +513,7 @@ class GeminiClient():
             cleanup_results = []
             total_deleted = 0
             
-            print(f"🧹 Found {len(all_files)} files to clean up")
+            logger.debug(f"🧹 Found {len(all_files)} files to clean up")
             
             for file_obj in all_files:
                 try:
@@ -521,7 +524,7 @@ class GeminiClient():
                         'status': 'deleted'
                     })
                     total_deleted += 1
-                    print(f"  ✅ Deleted: {file_obj.display_name}")
+                    logger.debug(f"  ✅ Deleted: {file_obj.display_name}")
                     
                 except Exception as e:
                     cleanup_results.append({
@@ -530,7 +533,7 @@ class GeminiClient():
                         'status': 'error',
                         'error': str(e)
                     })
-                    print(f"  ❌ Failed: {file_obj.display_name} - {str(e)}")
+                    logger.debug(f"  ❌ Failed: {file_obj.display_name} - {str(e)}")
             
             return {
                 'success': True,
