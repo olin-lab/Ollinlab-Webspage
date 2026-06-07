@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Olinlab Banner Art Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<style>
+  body { margin: 0; background: #111; display: flex; flex-direction: column; align-items: center; min-height: 100vh; font-family: sans-serif; color: #ccc; }
+  .controls { margin: 16px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  button { padding: 8px 20px; background: #c47a2a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  button:hover { background: #a86520; }
+  #status { font-size: 13px; color: #999; margin-top: 8px; margin-bottom: 16px; }
+  canvas { border: 1px solid #333; }
+  input { width: 70px; padding: 4px; }
+</style>
+</head>
+<body>
+
+<h2>Olinlab Flow Field Banner</h2>
+<div class="controls">
+  <button id="btnGen">Generate New</button>
+  <button id="btnRand">Random Seed</button>
+  <button id="btnSave">Download PNG</button>
+  <label>Seed: <input id="seedInput" type="number" value="42"></label>
+</div>
+<div id="status">Generating...</div>
+<div id="canvasContainer"></div>
+
+<script>
+const W = 2400;
+const H = 1200;
+
+const palette = [
+  [100, 30, 5],
+  [140, 45, 10],
+  [170, 55, 12],
+  [185, 70, 15],
+  [200, 80, 18],
+  [195, 60, 12],
+  [210, 90, 20],
+  [180, 50, 10],
+  [215, 150, 35],
+  [230, 185, 45],
+  [240, 205, 55],
+  [220, 170, 50],
+  [245, 220, 70],
+  [60, 110, 95],
+  [75, 125, 105],
+  [45, 85, 70],
+  [60, 25, 5],
+  [200, 70, 15],
+];
+
+let particles = [];
+let running = false;
+let pg;
+let currentSeed;
+let stepsDone = 0;
+const MAX_STEPS = 1500;
+
+const sketch = (p) => {
+
+  p.setup = function() {
+    const cnv = p.createCanvas(W, H);
+    cnv.parent('canvasContainer');
+    p.pixelDensity(1);
+    pg = p.createGraphics(W, H);
+    pg.pixelDensity(1);
+    p.noLoop();
+
+    document.getElementById('btnGen').onclick = () => {
+      startGeneration(parseInt(document.getElementById('seedInput').value) || 42);
+    };
+    document.getElementById('btnRand').onclick = () => {
+      const s = Math.floor(Math.random() * 100000);
+      document.getElementById('seedInput').value = s;
+      startGeneration(s);
+    };
+    document.getElementById('btnSave').onclick = () => p.saveCanvas('olinlab-banner', 'png');
+
+    startGeneration(42);
+  };
+
+  // Curl noise — divergence-free flow that creates natural vortices
+  // Returns angle from curl of scalar noise field
+  function curlAngle(noiseFunc, x, y, z, scale) {
+    const eps = 1.0; // finite difference epsilon in pixels
+    // Partial derivatives of noise
+    const n_y0 = noiseFunc(x * scale, (y - eps) * scale, z);
+    const n_y1 = noiseFunc(x * scale, (y + eps) * scale, z);
+    const n_x0 = noiseFunc((x - eps) * scale, y * scale, z);
+    const n_x1 = noiseFunc((x + eps) * scale, y * scale, z);
+    // Curl: (dN/dy, -dN/dx)
+    const curlX = (n_y1 - n_y0) / (2 * eps * scale);
+    const curlY = -(n_x1 - n_x0) / (2 * eps * scale);
+    return Math.atan2(curlY, curlX);
+  }
+
+  function startGeneration(seed) {
+    currentSeed = seed;
+    p.noiseSeed(seed);
+    p.randomSeed(seed);
+    p.noiseDetail(8, 0.6);
+
+    pg.background(252, 250, 245);
+
+    particles = [];
+
+    // FEW concentrated ribbon bundles — not spread everywhere
+    const NUM_RIBBONS = 22;
+    const BASE_PARTICLES = 1200;
+
+    for (let r = 0; r < NUM_RIBBONS; r++) {
+      // Spawn from a few attractor positions — NOT uniform
+      const cx = p.random(W * 0.05, W * 0.95);
+      const cy = p.random(H * 0.05, H * 0.95);
+
+      // Variable ribbon sizes — some massive, some smaller
+      const ribbonSize = Math.floor(BASE_PARTICLES * p.random(0.5, 2.0));
+
+      // Each ribbon's unique noise z-slice
+      const ribbonZ = p.random(0, 50);
+
+      // 1-2 colors per ribbon for coherent color bands
+      const col1 = palette[Math.floor(p.random(palette.length))];
+      const col2 = palette[Math.floor(p.random(palette.length))];
+
+      for (let i = 0; i < ribbonSize; i++) {
+        // VERY tight gaussian spawn — all particles start nearly on top of each other
+        const x = cx + p.randomGaussian(0, 8);
+        const y = cy + p.randomGaussian(0, 8);
+
+        // Tiny z variation — keeps ribbon coherent
+        // Like GP posterior: tight near "observations", spreads naturally via flow
+        const zOff = ribbonZ + p.randomGaussian(0, 0.15);
+
+        const t = p.random();
+        const col = [
+          Math.round(p.lerp(col1[0], col2[0], t)),
+          Math.round(p.lerp(col1[1], col2[1], t)),
+          Math.round(p.lerp(col1[2], col2[2], t)),
+        ];
+
+        // Higher alpha for saturated color buildup
+        const alpha = p.random(10, 40);
+        const weight = p.random(0.3, 1.0);
+
+        particles.push({
+          x, y, prevX: x, prevY: y,
+          zOff, col, alpha, weight,
+          alive: true,
+          maxSteps: Math.floor(p.random(600, MAX_STEPS)),
+          step: 0,
+        });
+      }
+    }
+
+    stepsDone = 0;
+    running = true;
+    p.loop();
+  }
+
+  p.draw = function() {
+    if (!running) return;
+
+    const SIM_PER_FRAME = 8;
+    const ns = 0.0004; // low scale = large sweeping curves
+
+    for (let f = 0; f < SIM_PER_FRAME; f++) {
+      if (stepsDone >= MAX_STEPS) {
+        running = false;
+        p.noLoop();
+        document.getElementById('status').textContent = `Done! Seed: ${currentSeed}`;
+        break;
+      }
+
+      let aliveCount = 0;
+
+      for (let i = 0; i < particles.length; i++) {
+        const pt = particles[i];
+        if (!pt.alive) continue;
+        if (pt.step >= pt.maxSteps) { pt.alive = false; continue; }
+        aliveCount++;
+
+        // Curl noise flow field — creates smooth vortex structures
+        // No convergence/divergence = clean flow lines
+        const angle = curlAngle(p.noise, pt.x, pt.y, pt.zOff, ns);
+
+        // Gentle speed variation
+        const speedN = p.noise(pt.x * ns * 2 + 500, pt.y * ns * 2 + 500, pt.zOff + 100);
+        const speed = 1.0 + speedN * 1.5;
+
+        pt.prevX = pt.x;
+        pt.prevY = pt.y;
+        pt.x += Math.cos(angle) * speed;
+        pt.y += Math.sin(angle) * speed;
+        pt.step++;
+
+        pg.stroke(pt.col[0], pt.col[1], pt.col[2], pt.alpha);
+        pg.strokeWeight(pt.weight);
+        pg.line(pt.prevX, pt.prevY, pt.x, pt.y);
+
+        if (pt.x < -300 || pt.x > W + 300 || pt.y < -300 || pt.y > H + 300) {
+          pt.alive = false;
+        }
+      }
+
+      stepsDone++;
+      if (aliveCount === 0) {
+        running = false;
+        p.noLoop();
+        document.getElementById('status').textContent = `Done! Seed: ${currentSeed}`;
+        break;
+      }
+    }
+
+    p.image(pg, 0, 0);
+
+    if (running) {
+      const pct = Math.round(stepsDone / MAX_STEPS * 100);
+      document.getElementById('status').textContent = `Rendering... ${pct}%`;
+    }
+  };
+};
+
+new p5(sketch);
+</script>
+</body>
+</html>
