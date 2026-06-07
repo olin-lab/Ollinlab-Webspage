@@ -1,13 +1,11 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import Link from 'next/link';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { ReceiptUploader } from '@/components/receipt-analyzer/receipt-uploader';
 import { ProcessingView } from '@/components/receipt-analyzer/processing-view';
 import { SimpleResults } from '@/components/receipt-analyzer/simple-results';
-import { ArrowRight } from 'lucide-react';
 
 type ProcessingStage = 'upload' | 'processing' | 'results';
 
@@ -105,13 +103,13 @@ export default function ReceiptAnalyzerPage() {
         {/* Tool */}
         <section className="pb-20 md:pb-32">
           <div className="container mx-auto px-4">
-            <div className="max-w-3xl">
+            <div className="max-w-4xl mx-auto">
               {stage === 'upload' && (
                 <ReceiptUploader onUpload={handleReceiptUpload} />
               )}
 
               {stage === 'processing' && (
-                <ProcessingView />
+                <ProcessingView imageUrl={imagePreviewUrl} />
               )}
 
               {stage === 'results' && analysisResult && (
