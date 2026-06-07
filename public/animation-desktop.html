@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ollinlab — What We Do (Desktop Animation)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: hsl(0 0% 99%); }
+  #wrapper {
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #stage {
+    width: 1920px; height: 1080px;
+    position: relative; flex-shrink: 0;
+    background: hsl(0 0% 99%);
+    transform-origin: center;
+    overflow: hidden;
+  }
+  .act { position: absolute; inset: 0; display: none; }
+  .act.visible { display: block; }
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <div id="stage">
+    <div id="act-open" class="act"></div>
+    <div id="act-overload" class="act"></div>
+    <div id="act-map" class="act"></div>
+    <div id="act-optimize" class="act"></div>
+    <div id="act-build" class="act"></div>
+    <div id="act-scale" class="act"></div>
+    <div id="act-end" class="act"></div>
+  </div>
+</div>
+
+<script>
+// ── Colors ──
+const PRIMARY = 'hsl(240 10% 9%)';
+const BG = 'hsl(0 0% 99%)';
+const ACCENT = 'hsl(258 30% 35%)';
+const MUTED = 'hsl(240 5% 40%)';
+const BORDER = 'hsl(240 6% 90%)';
+const TEAL = 'hsl(165 75% 48%)';
+
+const VP_BG = 'hsl(240 10% 6%)';
+const VP_PANEL = 'hsl(240 10% 9%)';
+const VP_BORDER = 'hsl(240 10% 18%)';
+const VP_GRID = 'hsl(240 10% 14% / 0.35)';
+const VP_TEXT = 'hsl(240 5% 45%)';
+const VP_TEXT_MID = 'hsl(240 5% 62%)';
+const VP_TEXT_HI = 'hsl(0 0% 88%)';
+const VP_ACCENT = 'hsl(258 35% 70%)';
+const VP_ACCENT_DIM = 'hsl(240 8% 28%)';
+const VP_SUCCESS = 'hsl(0 0% 75%)';
+
+const SANS = "'Sora', system-ui, sans-serif";
+const BRAND = "'Archivo', system-ui, sans-serif";
+const MONO = "'JetBrains Mono', ui-monospace, monospace";
+const EASE = 'cubic-bezier(0.25, 1, 0.5, 1)';
+
+// ── Constants ──
+const DURATION = 38;
+const STAGE_W = 1920;
+const STAGE_H = 1080;
+
+// ── Easing ──
+const Easing = {
+  easeInQuad: t => t * t,
+  easeOutQuad: t => t * (2 - t),
+  easeInOutCubic: t => t < 0.5 ? 4*t*t*t : (t-1)*(2*t-2)*(2*t-2)+1,
+  easeOutQuart: t => 1 - (--t)*t*t*t,
+  easeOutBack: t => { const c1=1.70158, c3=c1+1; return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2); },
+};
+
+// ── Helpers ──
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const fadeIn = (t, start, dur = 0.5) => clamp((t - start) / dur, 0, 1);
+const fadeOut = (t, start, dur = 0.5) => 1 - clamp((t - start) / dur, 0, 1);
+const window2 = (t, inS, inD, outS, outD) => fadeIn(t, inS, inD) * fadeOut(t, outS, outD);
+
+// ── Translations (EN) ──
+const T = {
+  'anim.today': 'Today',
+  'anim.open.l1': 'Manual input.',
+  'anim.open.l2': 'Manual checks.',
+  'anim.open.l3': 'Manual everything.',
+  'anim.open.sub': "Your team works. But the work doesn't scale.",
+  'anim.card.process': 'Process invoice',
+  'anim.card.verify': 'Verify supplier',
+  'anim.card.match': 'Match PO lines',
+  'anim.card.flag': 'Flag exceptions',
+  'anim.card.route': 'Route approval',
+  'anim.manual': 'manual',
+  'anim.overload.eyebrow': 'Volume arrives',
+  'anim.overload.title1': 'The manual process ',
+  'anim.overload.title2': 'soon becomes chaotic.',
+  'anim.overload.tasks': 'tasks pending',
+  'anim.overload.growing': '↑ growing · every minute',
+  'anim.overload.labels': ['Invoice received', 'Client request', 'Pending approval', 'Validate data'],
+  'anim.map.eyebrow': '01 — Map',
+  'anim.map.title1': 'Your team',
+  'anim.map.title2': 'describes it.',
+  'anim.map.sub': 'We sit with the people who do the work and document every step, dependency, and workaround.',
+  'anim.opt.eyebrow': '02 — Optimize',
+  'anim.opt.title1': 'Machines handle volume.',
+  'anim.opt.title2': 'People handle exceptions.',
+  'anim.opt.sub': 'We find bottlenecks, manual validations, approvals over WhatsApp. We decide what the system takes over.',
+  'anim.opt.system': 'System',
+  'anim.build.eyebrow': '03 — Build',
+  'anim.build.title1': 'The system',
+  'anim.build.title2': 'runs itself.',
+  'anim.build.sub': 'Deterministic pipelines that parse, extract, and validate,',
+  'anim.build.status': 'system.online',
+  'anim.build.tools': 'throughput · continuous',
+  'anim.scale.before': 'Before · manual',
+  'anim.scale.after': 'After · system',
+  'anim.scale.minDoc': 'minutes / document',
+  'anim.scale.secDoc': 'seconds / document',
+  'anim.scale.sub': 'Your people do higher-value work. The system handles the rest.',
+  'anim.end.eyebrow': 'Map · Optimize · Automate',
+  'anim.end.sub': 'We help scale your business.',
+};
+
+// ── DOM helpers ──
+function div(styles, innerHTML = '') {
+  const el = document.createElement('div');
+  Object.assign(el.style, styles);
+  if (innerHTML) el.innerHTML = innerHTML;
+  return el;
+}
+
+function makeSVG(w, h) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', w);
+  svg.setAttribute('height', h);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+  return svg;
+}
+
+// ── Scale to fit ──
+const wrapper = document.getElementById('wrapper');
+const stage = document.getElementById('stage');
+
+function resize() {
+  const s = Math.min(wrapper.clientWidth / STAGE_W, wrapper.clientHeight / STAGE_H);
+  stage.style.transform = `scale(${Math.max(0.05, s)})`;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ── Act definitions ──
+const acts = [
+  { id: 'act-open',     start: 0,  end: 3  },
+  { id: 'act-overload', start: 3,  end: 8  },
+  { id: 'act-map',      start: 8,  end: 14 },
+  { id: 'act-optimize', start: 14, end: 20 },
+  { id: 'act-build',    start: 20, end: 28 },
+  { id: 'act-scale',    start: 28, end: 34 },
+  { id: 'act-end',      start: 34, end: 38 },
+];
+
+// ── Precomputed random data ──
+const overloadTasks = Array.from({ length: 60 }, (_, i) => {
+  const r1 = Math.sin(i * 12.9898) * 43758.5453;
+  const r2 = Math.sin(i * 78.233) * 43758.5453;
+  const r3 = Math.sin(i * 39.346) * 43758.5453;
+  const rx = r1 - Math.floor(r1);
+  const ry = r2 - Math.floor(r2);
+  const rd = r3 - Math.floor(r3);
+  return {
+    x: 100 + rx * 1720, y: -80 - rd * 600, targetY: 100 + ry * 880,
+    delay: 0.1 + (i / 60) * 2.6, rotation: (rd - 0.5) * 5, kind: i % 4,
+  };
+});
+
+const buildDocs = Array.from({ length: 14 }, (_, i) => ({
+  label: ['invoice.pdf', 'message.txt', 'scan.jpg', 'email.eml', 'form.pdf'][i % 5],
+  delay: 0.4 + i * 0.45, lane: i % 3,
+}));
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER FUNCTIONS — each returns innerHTML for its act
+// ═══════════════════════════════════════════════════════════════
+
+function renderOpen(t) {
+  const eyeOp = window2(t, 0.2, 0.5, 2.6, 0.4);
+  const titOp = window2(t, 0.5, 0.7, 2.6, 0.4);
+  const subOp = window2(t, 0.9, 0.6, 2.6, 0.4);
+  const cardOp = window2(t, 0.6, 0.6, 2.6, 0.4);
+  const titY = lerp(16, 0, Easing.easeOutQuart(fadeIn(t, 0.5, 0.7)));
+
+  let html = `<div style="position:absolute;left:120px;top:200px;width:900px">
+    <div style="font-family:${MONO};font-size:16px;color:${MUTED};font-weight:500;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:28px;opacity:${eyeOp}">
+      <span style="color:${TEAL}">/</span> ${T['anim.today']}
+    </div>
+    <div style="font-family:${SANS};font-size:128px;font-weight:600;color:${PRIMARY};letter-spacing:-0.03em;line-height:1.05;opacity:${titOp};transform:translateY(${(1-titOp)*16}px)">
+      ${T['anim.open.l1']}<br>${T['anim.open.l2']}<br><span style="color:${TEAL}">${T['anim.open.l3']}</span>
+    </div>
+    <div style="margin-top:40px;font-family:${SANS};font-size:22px;color:${MUTED};font-weight:300;line-height:1.6;max-width:560px;opacity:${subOp}">
+      ${T['anim.open.sub']}
+    </div>
+  </div>`;
+
+  const cards = [
+    { id: '001', label: T['anim.card.process'], time: '~ 8 min', status: 'active', x: 1120, y: 200, delay: 0.5 },
+    { id: '002', label: T['anim.card.verify'], time: '~ 12 min', status: 'pending', x: 1180, y: 340, delay: 0.7 },
+    { id: '003', label: T['anim.card.match'], time: '~ 15 min', status: 'pending', x: 1100, y: 480, delay: 0.9 },
+    { id: '004', label: T['anim.card.flag'], time: '~ 6 min', status: 'queued', x: 1200, y: 620, delay: 1.1 },
+    { id: '005', label: T['anim.card.route'], time: '~ 20 min', status: 'queued', x: 1140, y: 760, delay: 1.3 },
+  ];
+
+  for (const c of cards) {
+    const cOp = window2(t, c.delay, 0.5, 2.6, 0.4);
+    const cY = lerp(18, 0, Easing.easeOutQuart(fadeIn(t, c.delay, 0.6)));
+    html += `<div style="position:absolute;left:${c.x}px;top:${c.y}px;width:260px;height:110px;background:${BG};border:1px solid ${BORDER};border-radius:6px;opacity:${cOp};transform:translateY(${cY}px);padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:${MONO};font-size:11px;color:${MUTED};letter-spacing:0.04em;display:flex;justify-content:space-between">
+        <span>task_${c.id}</span>
+        <span style="color:${c.status==='active'?PRIMARY:MUTED}">● ${c.status}</span>
+      </div>
+      <div style="font-family:${SANS};font-size:18px;color:${PRIMARY};font-weight:500;letter-spacing:-0.01em">${c.label}</div>
+      <div style="font-family:${MONO};font-size:11px;color:${MUTED}">${c.time} · ${T['anim.manual']}</div>
+    </div>`;
+  }
+  return html;
+}
+
+function renderOverload(t) {
+  const titOp = window2(t, 0.0, 0.5, 4.4, 0.5);
+  const cntOp = window2(t, 0.6, 0.5, 4.4, 0.5);
+  const counter = Math.floor(lerp(1, 847, Easing.easeInQuad(clamp(t / 4.0, 0, 1))));
+  const labels = T['anim.overload.labels'];
+
+  let html = `<div style="position:absolute;left:120px;top:110px;width:1680px;opacity:${titOp}">
+    <div style="font-family:${MONO};font-size:13px;color:${MUTED};letter-spacing:0.18em;text-transform:uppercase;margin-bottom:22px">/ ${T['anim.overload.eyebrow']}</div>
+    <div style="font-family:${SANS};font-size:100px;font-weight:600;color:${PRIMARY};letter-spacing:-0.03em;line-height:1.05">
+      ${T['anim.overload.title1']}<span style="color:${TEAL}">${T['anim.overload.title2']}</span>
+    </div>
+  </div>`;
+
+  html += `<div style="position:absolute;right:120px;top:270px;text-align:right;opacity:${cntOp}">
+    <div style="font-family:${MONO};font-size:12px;color:${MUTED};letter-spacing:0.18em;text-transform:uppercase;margin-bottom:14px">${T['anim.overload.tasks']}</div>
+    <div style="font-family:${SANS};font-size:168px;font-weight:600;color:${PRIMARY};letter-spacing:-0.04em;line-height:0.85;font-variant-numeric:tabular-nums">${counter.toLocaleString('en-US')}</div>
+    <div style="font-family:${MONO};font-size:12px;color:${MUTED};letter-spacing:0.04em;margin-top:14px">${T['anim.overload.growing']}</div>
+  </div>`;
+
+  html += `<div style="position:absolute;left:0;top:540px;right:0;bottom:0;overflow:hidden">`;
+  for (let i = 0; i < overloadTasks.length; i++) {
+    const task = overloadTasks[i];
+    const op = clamp((t - task.delay) / 0.4, 0, 1);
+    const fall = Easing.easeInQuad(clamp((t - task.delay) / 1.2, 0, 1));
+    const y = lerp(task.y, task.targetY - 540, fall);
+    const settled = clamp((t - task.delay - 1.0) / 0.5, 0, 1);
+    const jitter = settled > 0 ? Math.sin(t * 8 + i) * 1.0 : 0;
+    html += `<div style="position:absolute;left:${task.x}px;top:${y + jitter}px;width:134px;height:56px;background:${BG};border:1px solid ${BORDER};border-radius:6px;opacity:${op * 0.94};transform:rotate(${task.rotation}deg);padding:8px 10px;box-shadow:0 4px 14px rgba(20,20,40,0.05)">
+      <div style="font-family:${MONO};font-size:9px;color:${MUTED};letter-spacing:0.04em">#${(1024 + i * 13).toString(16).toUpperCase().slice(-4)}</div>
+      <div style="font-family:${SANS};font-size:11px;color:${PRIMARY};font-weight:500;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${labels[task.kind]}</div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderMap(t) {
+  const quotes = [
+    { x: 760, y: 220, text: '"I email it and hope someone sees it"', delay: 0.4, w: 400 },
+    { x: 1240, y: 320, text: '"the spreadsheet is on Carlos\'s desktop"', delay: 0.7, w: 420 },
+    { x: 820, y: 460, text: '"I check three systems to find one number"', delay: 1.0, w: 420 },
+    { x: 1280, y: 560, text: '"I retype everything from the scan"', delay: 1.3, w: 380 },
+    { x: 880, y: 700, text: '"approval is a reply-all saying OK"', delay: 1.6, w: 380 },
+  ];
+  const assembleStart = 3.0;
+  const nodes = [
+    { id: 'a', label: 'Request', fx: 820, fy: 280, w: 200, h: 60 },
+    { id: 'b', label: 'Email', fx: 1080, fy: 280, w: 200, h: 60 },
+    { id: 'c', label: 'WhatsApp', fx: 1340, fy: 280, w: 200, h: 60 },
+    { id: 'd', label: 'PDF / scan', fx: 820, fy: 420, w: 200, h: 60 },
+    { id: 'e', label: 'Data entry', fx: 1080, fy: 420, w: 200, h: 60 },
+    { id: 'f', label: 'Approval', fx: 1340, fy: 420, w: 200, h: 60 },
+    { id: 'g', label: 'Record', fx: 950, fy: 560, w: 200, h: 60 },
+    { id: 'h', label: 'Notify', fx: 1210, fy: 560, w: 200, h: 60 },
+  ];
+  const edges = [['a','b'],['b','c'],['a','d'],['b','e'],['c','f'],['d','g'],['e','g'],['f','h'],['g','h']];
+
+  const titOp = window2(t, 0.0, 0.5, 5.4, 0.5);
+  let html = `<div style="position:absolute;left:120px;top:220px;width:600px;opacity:${titOp}">
+    <div style="font-family:${MONO};font-size:16px;color:${MUTED};font-weight:500;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:22px"><span style="color:${TEAL}">/</span> ${T['anim.map.eyebrow']}</div>
+    <div style="font-family:${SANS};font-size:88px;font-weight:600;color:${PRIMARY};letter-spacing:-0.03em;line-height:1.05">${T['anim.map.title1']}<br>${T['anim.map.title2']}</div>
+    <div style="margin-top:28px;font-family:${SANS};font-size:20px;color:${MUTED};line-height:1.6;max-width:480px;font-weight:300">${T['anim.map.sub']}</div>
+  </div>`;
+
+  // SVG edges
+  let svgContent = '';
+  for (let i = 0; i < edges.length; i++) {
+    const na = nodes.find(n => n.id === edges[i][0]);
+    const nb = nodes.find(n => n.id === edges[i][1]);
+    const drawStart = assembleStart + 0.7 + i * 0.06;
+    const dp = clamp((t - drawStart) / 0.5, 0, 1);
+    const x1 = na.fx + na.w/2, y1 = na.fy + na.h;
+    const x2 = nb.fx + nb.w/2, y2 = nb.fy;
+    svgContent += `<line x1="${x1}" y1="${y1}" x2="${x1+(x2-x1)*dp}" y2="${y1+(y2-y1)*dp}" stroke="${PRIMARY}" stroke-width="1.2" stroke-dasharray="4 4" opacity="${0.35*dp}"/>`;
+  }
+  html += `<svg style="position:absolute;inset:0;pointer-events:none" width="1920" height="1080" viewBox="0 0 1920 1080">${svgContent}</svg>`;
+
+  // Floating quotes
+  for (let i = 0; i < quotes.length; i++) {
+    const q = quotes[i];
+    const target = nodes[i % nodes.length];
+    const appear = fadeIn(t, q.delay, 0.4);
+    const collapse = clamp((t - assembleStart - i * 0.05) / 0.7, 0, 1);
+    const ce = Easing.easeInOutCubic(collapse);
+    const cx = lerp(q.x, target.fx + target.w/2 - q.w/2, ce);
+    const cy = lerp(q.y, target.fy + target.h/2 - 22, ce);
+    const op = appear * (1 - collapse);
+    const float = Math.sin(t * 1.3 + i) * 4 * (1 - collapse);
+    html += `<div style="position:absolute;left:${cx}px;top:${cy + float}px;width:${q.w * (1-collapse*0.5)}px;font-family:${SANS};font-style:italic;font-size:${19-collapse*5}px;font-weight:400;color:${PRIMARY};opacity:${op};padding:10px 16px;background:rgba(255,255,255,0.92);border:1px solid ${BORDER};border-radius:6px;backdrop-filter:blur(2px)">${q.text}</div>`;
+  }
+
+  // Nodes
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    const appearAt = assembleStart + 0.5 + i * 0.06;
+    const op = fadeIn(t, appearAt, 0.4);
+    html += `<div style="position:absolute;left:${n.fx}px;top:${n.fy}px;width:${n.w}px;height:${n.h}px;border:1px solid ${BORDER};border-radius:6px;background:${BG};display:flex;align-items:center;justify-content:center;font-family:${MONO};font-size:12px;color:${PRIMARY};letter-spacing:0.04em;opacity:${op};transform:scale(${0.92+0.08*op})">${n.label}</div>`;
+  }
+  return html;
+}
+
+function renderOptimize(t) {
+  const nodes = [
+    { id: 'a', label: 'Request', fx: 820, fy: 280, w: 200, h: 60, kind: 'human' },
+    { id: 'b', label: 'Email', fx: 1080, fy: 280, w: 200, h: 60, kind: 'ai' },
+    { id: 'c', label: 'WhatsApp', fx: 1340, fy: 280, w: 200, h: 60, kind: 'flag' },
+    { id: 'd', label: 'PDF / scan', fx: 820, fy: 420, w: 200, h: 60, kind: 'ai' },
+    { id: 'e', label: 'Data entry', fx: 1080, fy: 420, w: 200, h: 60, kind: 'flag' },
+    { id: 'f', label: 'Approval', fx: 1340, fy: 420, w: 200, h: 60, kind: 'human' },
+    { id: 'g', label: 'Record', fx: 950, fy: 560, w: 200, h: 60, kind: 'ai' },
+    { id: 'h', label: 'Notify', fx: 1210, fy: 560, w: 200, h: 60, kind: 'ai' },
+  ];
+  const splitStart = 2.6;
+  const splitP = clamp((t - splitStart) / 1.4, 0, 1);
+  const se = Easing.easeInOutCubic(splitP);
+
+  const humanList = nodes.filter(n => n.kind === 'human' || n.kind === 'flag');
+  const aiList = nodes.filter(n => n.kind === 'ai');
+  const targetFor = n => {
+    if (n.kind === 'ai') { const idx = aiList.findIndex(x => x.id === n.id); return { x: 1180, y: 300 + idx * 96 }; }
+    else { const idx = humanList.findIndex(x => x.id === n.id); return { x: 820, y: 300 + idx * 96 }; }
+  };
+
+  const titOp = window2(t, 0.0, 0.5, 5.4, 0.5);
+  let html = `<div style="position:absolute;left:120px;top:220px;width:600px;opacity:${titOp}">
+    <div style="font-family:${MONO};font-size:16px;color:${MUTED};font-weight:500;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:22px"><span style="color:${TEAL}">/</span> ${T['anim.opt.eyebrow']}</div>
+    <div style="font-family:${SANS};font-size:88px;font-weight:600;color:${PRIMARY};letter-spacing:-0.03em;line-height:1.05">${T['anim.opt.title1']}<br>${T['anim.opt.title2']}</div>
+    <div style="margin-top:28px;font-family:${SANS};font-size:20px;color:${MUTED};line-height:1.6;max-width:480px;font-weight:300">${T['anim.opt.sub']}</div>
+  </div>`;
+
+  if (splitP > 0.1) {
+    html += `<div style="position:absolute;left:820px;top:240px;font-family:${MONO};font-size:12px;color:${PRIMARY};letter-spacing:0.18em;text-transform:uppercase;opacity:${splitP};display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:50%;background:${PRIMARY}"></span>Human</div>`;
+    html += `<div style="position:absolute;left:1180px;top:240px;font-family:${MONO};font-size:12px;color:${PRIMARY};letter-spacing:0.18em;text-transform:uppercase;opacity:${splitP};display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;background:${PRIMARY}"></span>${T['anim.opt.system']}</div>`;
+    html += `<div style="position:absolute;left:1100px;top:280px;width:1px;height:${380*splitP}px;background:${BORDER};opacity:${splitP}"></div>`;
+  }
+
+  for (const n of nodes) {
+    const target = targetFor(n);
+    const x = lerp(n.fx, target.x, se);
+    const y = lerp(n.fy, target.y, se);
+    const isFlag = n.kind === 'flag';
+    const pulse = isFlag && t < splitStart ? Math.sin(t*6)*0.5+0.5 : 0;
+    const finalKind = isFlag ? 'human' : n.kind;
+    const isAI = finalKind === 'ai';
+    const borderColor = isAI ? PRIMARY : BORDER;
+    const bg = isAI && splitP > 0.6 ? PRIMARY : BG;
+    const textColor = isAI && splitP > 0.6 ? BG : PRIMARY;
+    const shadow = isFlag && t < splitStart ? `0 0 0 ${4+pulse*6}px hsla(165,75%,48%,${0.15+pulse*0.2})` : 'none';
+    html += `<div style="position:absolute;left:${x}px;top:${y}px;width:200px;height:60px;border:1px solid ${borderColor};border-radius:6px;background:${bg};display:flex;align-items:center;justify-content:center;font-family:${MONO};font-size:12px;color:${textColor};letter-spacing:0.04em;box-shadow:${shadow}">${n.label}</div>`;
+  }
+
+  // Flag annotations
+  const flags = [
+    { x: 1340 + 220, y: 280, text: 'no audit trail' },
+    { x: 1340 + 220, y: 420, text: 'error-prone input' },
+  ];
+  for (let i = 0; i < flags.length; i++) {
+    const f = flags[i];
+    const op = fadeIn(t, 0.7 + i * 0.4, 0.5) * fadeOut(t, splitStart, 0.5);
+    html += `<div style="position:absolute;left:${f.x}px;top:${f.y+18}px;opacity:${op};display:flex;align-items:center;gap:10px">
+      <span style="width:18px;height:1px;background:${MUTED}"></span>
+      <span style="font-family:${MONO};font-size:11px;color:${MUTED};letter-spacing:0.04em;white-space:nowrap">✕ ${f.text}</span>
+    </div>`;
+  }
+  return html;
+}
+
+function renderBuild(t) {
+  const aiNodes = [
+    { x: 1100, y: 320, label: 'parse', icon: '⌬' },
+    { x: 1100, y: 440, label: 'extract', icon: '◇' },
+    { x: 1100, y: 560, label: 'validate', icon: '◉' },
+  ];
+  const rows = [
+    { id: 'INV-4821', vendor: 'Materials SA', amount: '$ 18,420', date: 'Apr 12', ok: true },
+    { id: 'INV-4822', vendor: 'North Logistics', amount: '$  3,250', date: 'Apr 13', ok: true },
+    { id: 'INV-4823', vendor: 'Services MX', amount: '$ 11,990', date: 'Apr 14', ok: true },
+    { id: 'INV-4824', vendor: 'Central Storage', amount: '$  7,180', date: 'Apr 15', ok: false },
+    { id: 'INV-4825', vendor: 'Distributor B', amount: '$ 22,640', date: 'Apr 15', ok: true },
+    { id: 'INV-4826', vendor: 'Packaging GR', amount: '$  4,470', date: 'Apr 16', ok: true },
+  ];
+  const tableX = 1380, tableY = 280;
+  const colW = [110, 170, 120, 90, 30];
+  const rowH = 36;
+  const tableW = colW.reduce((a,b) => a+b, 0);
+  const titOp = window2(t, 0.0, 0.5, 7.4, 0.5);
+  const vpX = 720, vpY = 200, vpW = 1080, vpH = 720;
+  const vpOp = fadeIn(t, 0.0, 0.6);
+  const scanY = ((t * (vpH / 8)) % vpH);
+  const statusPulse = 0.5 + 0.5 * Math.sin(t * Math.PI);
+
+  let html = `<div style="position:absolute;left:120px;top:220px;width:560px;opacity:${titOp}">
+    <div style="font-family:${MONO};font-size:16px;color:${MUTED};font-weight:500;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:22px"><span style="color:${TEAL}">/</span> ${T['anim.build.eyebrow']}</div>
+    <div style="font-family:${SANS};font-size:88px;font-weight:600;color:${PRIMARY};letter-spacing:-0.03em;line-height:1.05">${T['anim.build.title1']}<br>${T['anim.build.title2']}</div>
+    <div style="margin-top:28px;font-family:${SANS};font-size:20px;color:${MUTED};line-height:1.6;max-width:460px;font-weight:300">${T['anim.build.sub']}</div>
+  </div>`;
+
+  // Dark viewport
+  html += `<div style="position:absolute;left:${vpX}px;top:${vpY}px;width:${vpW}px;height:${vpH}px;background:${VP_BG};border-radius:8px;opacity:${vpOp};overflow:hidden;box-shadow:0 0 0 1px ${VP_BORDER},0 4px 40px -10px hsl(240 10% 4%/0.6);transform:translateY(${(1-vpOp)*16}px)">
+    <div style="position:absolute;inset:0;background-image:linear-gradient(${VP_GRID} 1px,transparent 1px),linear-gradient(90deg,${VP_GRID} 1px,transparent 1px);background-size:32px 32px"></div>
+    <div style="position:absolute;left:0;right:0;top:${scanY}px;height:80px;background:linear-gradient(180deg,transparent 0%,${VP_ACCENT} 50%,transparent 100%);opacity:0.08;pointer-events:none"></div>`;
+
+  // Corner brackets
+  const corners = [
+    { t: 12, l: 12, bt: `1px solid ${VP_ACCENT_DIM}`, bl: `1px solid ${VP_ACCENT_DIM}` },
+    { t: 12, r: 12, bt: `1px solid ${VP_ACCENT_DIM}`, br: `1px solid ${VP_ACCENT_DIM}` },
+    { b: 40, l: 12, bb: `1px solid ${VP_ACCENT_DIM}`, bl: `1px solid ${VP_ACCENT_DIM}` },
+    { b: 40, r: 12, bb: `1px solid ${VP_ACCENT_DIM}`, br: `1px solid ${VP_ACCENT_DIM}` },
+  ];
+  for (const c of corners) {
+    let s = `position:absolute;width:18px;height:18px;`;
+    if (c.t !== undefined) s += `top:${c.t}px;`; if (c.b !== undefined) s += `bottom:${c.b}px;`;
+    if (c.l !== undefined) s += `left:${c.l}px;`; if (c.r !== undefined) s += `right:${c.r}px;`;
+    if (c.bt) s += `border-top:${c.bt};`; if (c.bb) s += `border-bottom:${c.bb};`;
+    if (c.bl) s += `border-left:${c.bl};`; if (c.br) s += `border-right:${c.br};`;
+    html += `<div style="${s}"></div>`;
+  }
+
+  // Status bar
+  html += `<div style="position:absolute;left:0;right:0;bottom:0;height:28px;border-top:1px solid ${VP_BORDER};background:${VP_PANEL};display:flex;align-items:center;padding:0 18px;gap:14px;font-family:${MONO};font-size:10px;color:${VP_TEXT};letter-spacing:0.15em;text-transform:uppercase">
+    <span style="width:8px;height:8px;border-radius:50%;background:${VP_SUCCESS};box-shadow:0 0 ${4+statusPulse*8}px ${VP_SUCCESS}"></span>
+    <span style="color:${VP_TEXT_MID}">${T['anim.build.status']}</span>
+    <span style="color:${VP_BORDER}">|</span><span>${T['anim.build.tools']}</span>
+    <span style="color:${VP_BORDER}">|</span><span>latency · 1.2s</span>
+    <span style="color:${VP_BORDER}">|</span><span style="color:${VP_ACCENT}">● rec</span>
+    <span style="margin-left:auto">vp.build_03</span>
+  </div>`;
+  html += `</div>`; // close viewport
+
+  // SVG flow lines
+  let svgContent = `<defs><filter id="vpGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  for (let i = 0; i < aiNodes.length; i++) {
+    const ai = aiNodes[i];
+    const x1 = ai.x + 140, y1 = ai.y + 22;
+    const x2 = tableX - 20, y2 = tableY + 60 + i * 80;
+    const cx = (x1 + x2) / 2;
+    const path = `M ${x1} ${y1} Q ${cx} ${y1}, ${cx} ${(y1+y2)/2} T ${x2} ${y2}`;
+    const op = fadeIn(t, 1.5 + i * 0.2, 0.6);
+    svgContent += `<path d="${path}" fill="none" stroke="${VP_TEXT_MID}" stroke-width="1.5" opacity="${0.45*op*vpOp}" filter="url(#vpGlow)"/>`;
+  }
+  html += `<svg style="position:absolute;inset:0;pointer-events:none" width="1920" height="1080" viewBox="0 0 1920 1080">${svgContent}</svg>`;
+
+  // AI processing nodes
+  for (let i = 0; i < aiNodes.length; i++) {
+    const ai = aiNodes[i];
+    const op = fadeIn(t, 0.5 + i * 0.15, 0.4) * vpOp;
+    const pulse = 0.7 + 0.3 * (Math.sin(t*4+i*1.2)*0.5+0.5);
+    html += `<div style="position:absolute;left:${ai.x}px;top:${ai.y}px;width:140px;height:44px;background:${VP_PANEL};border:1px solid ${VP_BORDER};border-radius:6px;display:flex;align-items:center;justify-content:center;gap:8px;font-family:${MONO};font-size:11px;color:${VP_TEXT_HI};letter-spacing:0.16em;text-transform:uppercase;opacity:${op};box-shadow:0 0 ${16*pulse}px hsl(240 10% 60%/0.12);transform:scale(${0.92+0.08*op})"><span style="font-size:14px;color:${VP_TEXT_MID}">${ai.icon}</span>${ai.label}</div>`;
+  }
+
+  // Streaming documents
+  for (let i = 0; i < buildDocs.length; i++) {
+    const d = buildDocs[i];
+    const lifetime = 1.4;
+    const localT = t - d.delay;
+    if (localT < 0 || localT > lifetime + 0.4) continue;
+    const ai = aiNodes[d.lane];
+    const startX = 760, startY = 340 + d.lane * 100;
+    const p = clamp(localT / lifetime, 0, 1);
+    const ep = Easing.easeInOutCubic(p);
+    const x = lerp(startX, ai.x - 20, ep);
+    const y = lerp(startY, ai.y, ep);
+    const op = (p < 0.85 ? 1 : 1 - (p - 0.85) / 0.15) * vpOp;
+    html += `<div style="position:absolute;left:${x}px;top:${y}px;width:116px;height:38px;background:${VP_PANEL};border:1px solid ${VP_BORDER};border-radius:4px;display:flex;align-items:center;gap:8px;padding:0 10px;opacity:${op}">
+      <span style="width:14px;height:18px;background:${VP_TEXT};opacity:0.5;flex-shrink:0"></span>
+      <span style="font-family:${MONO};font-size:9.5px;color:${VP_TEXT_MID};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.label}</span>
+    </div>`;
+  }
+
+  // Output table
+  const tblOp = fadeIn(t, 0.6, 0.5) * vpOp;
+  html += `<div style="position:absolute;left:${tableX}px;top:${tableY}px;width:${tableW}px;background:${VP_PANEL};border:1px solid ${VP_BORDER};border-radius:6px;opacity:${tblOp};overflow:hidden">`;
+  const headers = ['ID','Vendor','Amount','Date',''];
+  html += `<div style="display:flex;height:34px;border-bottom:1px solid ${VP_BORDER};font-family:${MONO};font-size:10px;color:${VP_TEXT};letter-spacing:0.16em;text-transform:uppercase;background:hsl(240 10% 11%)">`;
+  for (let i = 0; i < headers.length; i++) {
+    html += `<div style="width:${colW[i]}px;padding:0 10px;display:flex;align-items:center;${i<4?`border-right:1px solid ${VP_BORDER}`:''}">${headers[i]}</div>`;
+  }
+  html += `</div>`;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const op = fadeIn(t, 2.2 + i * 0.3, 0.3);
+    const flash = op > 0.7 && op < 1 ? 'hsl(0 0% 100% / 0.04)' : 'transparent';
+    html += `<div style="display:flex;height:${rowH}px;${i<rows.length-1?`border-bottom:1px solid ${VP_BORDER}`:''}; font-family:${MONO};font-size:11.5px;color:${VP_TEXT_HI};opacity:${op};background:${flash}">
+      <div style="width:${colW[0]}px;padding:0 10px;display:flex;align-items:center;border-right:1px solid ${VP_BORDER};color:${VP_TEXT_HI}">${r.id}</div>
+      <div style="width:${colW[1]}px;padding:0 10px;display:flex;align-items:center;border-right:1px solid ${VP_BORDER}">${r.vendor}</div>
+      <div style="width:${colW[2]}px;padding:0 10px;display:flex;align-items:center;border-right:1px solid ${VP_BORDER};font-variant-numeric:tabular-nums">${r.amount}</div>
+      <div style="width:${colW[3]}px;padding:0 10px;display:flex;align-items:center;border-right:1px solid ${VP_BORDER};color:${VP_TEXT_MID}">${r.date}</div>
+      <div style="width:${colW[4]}px;display:flex;align-items:center;justify-content:center"><span style="width:7px;height:7px;background:${r.ok?VP_SUCCESS:VP_TEXT};border-radius:50%"></span></div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Tools downstream
+  if (t > 4.5) {
+    const toolOp = fadeIn(t, 4.5, 0.5);
+    html += `<div style="position:absolute;left:${tableX}px;top:${tableY + 34 + rows.length * rowH + 24}px;width:${tableW}px;opacity:${toolOp}">
+      <div style="font-family:${MONO};font-size:10px;color:${VP_TEXT};letter-spacing:0.16em;text-transform:uppercase;margin-bottom:12px">↳ delivered to</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">`;
+    ['ERP','Postgres','Slack','Sheets','Email'].forEach((tool, i) => {
+      html += `<div style="padding:5px 10px;border:1px solid ${VP_BORDER};border-radius:4px;font-family:${MONO};font-size:10px;color:${VP_TEXT_MID};letter-spacing:0.14em;text-transform:uppercase;opacity:${fadeIn(t, 4.7+i*0.1, 0.3)}">${tool}</div>`;
+    });
+    html += `</div></div>`;
+  }
+  return html;
+}
+
+function renderScale(t) {
+  const beforeMin = Math.floor(lerp(0, 47, Easing.easeOutQuart(clamp(t / 1.2, 0, 1))));
+  const afterSec = Math.floor(lerp(0, 3, Easing.easeOutQuart(clamp((t - 0.6) / 1.6, 0, 1))));
+  const titOp = window2(t, 0.0, 0.5, 5.4, 0.5);
+  const beforeOp = fadeIn(t, 0.3, 0.5);
+  const afterOp = fadeIn(t, 0.9, 0.6);
+  const arrowOp = fadeIn(t, 1.4, 0.5);
+  const captionOp = fadeIn(t, 2.4, 0.6);
+
+  let html = `<div style="position:absolute;left:0;right:0;top:160px;text-align:center;opacity:${titOp}">
+    <div style="font-family:${MONO};font-size:13px;color:${MUTED};letter-spacing:0.22em;text-transform:uppercase;margin-bottom:22px">/ The result</div>
+    <div style="font-family:${SANS};font-size:84px;font-weight:600;color:${PRIMARY};letter-spacing:-0.03em;line-height:1.1">From hours<br><span style="color:${TEAL}">to seconds.</span></div>
+  </div>`;
+
+  html += `<div style="position:absolute;left:0;right:0;top:540px;display:flex;justify-content:center;align-items:flex-start;gap:100px">`;
+
+  // Before
+  html += `<div style="text-align:right;opacity:${beforeOp};transform:translateY(${(1-beforeOp)*16}px)">
+    <div style="font-family:${MONO};font-size:12px;color:${MUTED};letter-spacing:0.18em;text-transform:uppercase;margin-bottom:14px">${T['anim.scale.before']}</div>
+    <div style="font-family:${SANS};font-size:168px;font-weight:600;color:${MUTED};letter-spacing:-0.04em;line-height:0.85;font-variant-numeric:tabular-nums">${beforeMin}</div>
+    <div style="font-family:${MONO};font-size:12px;color:${MUTED};letter-spacing:0.16em;text-transform:uppercase;margin-top:12px">${T['anim.scale.minDoc']}</div>
+  </div>`;
+
+  // Arrow
+  html += `<div style="align-self:center;margin-top:50px;opacity:${arrowOp};font-family:${MONO};font-size:14px;color:${PRIMARY};letter-spacing:0.18em;text-transform:uppercase;text-align:center">
+    <div style="font-size:56px;color:${PRIMARY};line-height:1">→</div>
+  </div>`;
+
+  // After
+  html += `<div style="text-align:left;opacity:${afterOp};transform:translateY(${(1-afterOp)*16}px)">
+    <div style="font-family:${MONO};font-size:12px;color:${PRIMARY};letter-spacing:0.18em;text-transform:uppercase;margin-bottom:14px">${T['anim.scale.after']}</div>
+    <div style="font-family:${SANS};font-size:168px;font-weight:600;color:${PRIMARY};letter-spacing:-0.04em;line-height:0.85;font-variant-numeric:tabular-nums">${afterSec}</div>
+    <div style="font-family:${MONO};font-size:12px;color:${PRIMARY};letter-spacing:0.16em;text-transform:uppercase;margin-top:12px">${T['anim.scale.secDoc']}</div>
+  </div>`;
+  html += `</div>`;
+
+  html += `<div style="position:absolute;left:0;right:0;top:880px;text-align:center;opacity:${captionOp};font-family:${SANS};font-size:22px;color:${MUTED};font-weight:300">${T['anim.scale.sub']}</div>`;
+  return html;
+}
+
+function renderEnd(t) {
+  const eyeOp = fadeIn(t, 0.0, 0.5);
+  const titOp = fadeIn(t, 0.3, 0.7);
+  const subOp = fadeIn(t, 1.0, 0.7);
+
+  return `<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center">
+    <div style="font-family:${MONO};font-size:16px;color:${MUTED};font-weight:500;letter-spacing:0.26em;text-transform:uppercase;margin-bottom:36px;opacity:${eyeOp}">${T['anim.end.eyebrow']}</div>
+    <div style="font-family:${BRAND};font-size:168px;font-weight:800;color:${PRIMARY};letter-spacing:-0.04em;line-height:0.92;opacity:${titOp};transform:translateY(${(1-titOp)*24}px)">Ollin<span style="color:${TEAL}">lab</span></div>
+    <div style="margin-top:32px;font-family:${SANS};font-size:26px;font-weight:400;color:${MUTED};opacity:${subOp};letter-spacing:-0.005em">${T['anim.end.sub']}</div>
+  </div>`;
+}
+
+// ── Renderers by act id ──
+const renderers = {
+  'act-open': renderOpen,
+  'act-overload': renderOverload,
+  'act-map': renderMap,
+  'act-optimize': renderOptimize,
+  'act-build': renderBuild,
+  'act-scale': renderScale,
+  'act-end': renderEnd,
+};
+
+// ── Animation loop ──
+let time = 0;
+let lastTs = null;
+
+function frame(ts) {
+  if (lastTs === null) lastTs = ts;
+  const dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  time += dt;
+  if (time >= DURATION) time = time % DURATION;
+
+  for (const act of acts) {
+    const el = document.getElementById(act.id);
+    const visible = time >= act.start && time <= act.end;
+    el.classList.toggle('visible', visible);
+    if (visible) {
+      const localTime = Math.max(0, time - act.start);
+      el.innerHTML = renderers[act.id](localTime);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

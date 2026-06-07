@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Rounded square -->
+  <rect x="5" y="5" width="90" height="90" rx="14" stroke="currentColor" stroke-width="6" fill="none"/>
+  <!-- Circle open at bottom, with tail -->
+  <path d="M72 56 C72 42, 68 30, 58 22 C50 16, 38 16, 30 24 C22 32, 20 44, 22 54 C24 64, 32 72, 44 74 L72 74" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- W shape inside circle -->
+  <path d="M34 40 C35 54, 39 58, 43 58 C47 58, 49 46, 50 40 C51 46, 53 58, 57 58 C61 58, 65 54, 66 40" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
