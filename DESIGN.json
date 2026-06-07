@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "name": "Ollinlab",
+  "creative_north_star": "The Precision Instrument",
+  "narrative": "Calibrated, intentional, functional beauty. Every element is load-bearing. The interface communicates engineering authority through restraint, not decoration. Precision earns trust.",
+  "tokens": {
+    "color": {
+      "engineering-black": "hsl(240 10% 9%)",
+      "off-white": "hsl(0 0% 99%)",
+      "structural-violet": "hsl(258 30% 35%)",
+      "muted-steel": "hsl(240 5% 40%)",
+      "surface-grey": "hsl(240 5% 96%)",
+      "border-line": "hsl(240 6% 90%)"
+    },
+    "font": {
+      "body": "Sora, sans-serif",
+      "headline": "Sora, sans-serif",
+      "brand": "Archivo, sans-serif",
+      "code": "JetBrains Mono, monospace"
+    },
+    "radius": "0.375rem",
+    "motion": {
+      "reveal": {
+        "duration": "0.7s",
+        "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "transform": "translateY(24px)"
+      },
+      "fade": {
+        "duration": "0.6s",
+        "easing": "cubic-bezier(0.25, 1, 0.5, 1)"
+      },
+      "stagger": "100ms"
+    }
+  },
+  "components": {
+    "button-primary": {
+      "snippet": "<Button size=\"lg\" className=\"bg-primary hover:bg-primary/90 text-primary-foreground\">Label</Button>",
+      "notes": "Near-black. All primary CTAs use this. Never accent-colored."
+    },
+    "button-outline": {
+      "snippet": "<Button size=\"lg\" variant=\"outline\">Label</Button>",
+      "notes": "Secondary actions only. Default border color."
+    },
+    "tag": {
+      "snippet": "<span className=\"font-code text-xs px-3 py-1.5 rounded border border-border text-muted-foreground\">Label</span>",
+      "notes": "Monospace discipline/category tags. Flex-wrap container, no grid."
+    },
+    "disclosure": {
+      "snippet": "<details className=\"group\"><summary className=\"font-code text-xs text-muted-foreground cursor-pointer py-1 select-none flex items-center gap-2\"><svg className=\"h-3 w-3 shrink-0 transition-transform group-open:rotate-90\" viewBox=\"0 0 12 12\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\"><path d=\"M4 2l4 4-4 4\"/></svg>Label</summary>Content</details>",
+      "notes": "Native HTML disclosure. First item open, rest collapsed. Chevron rotates on open."
+    },
+    "section-heading": {
+      "snippet": "<h2 className=\"font-headline text-section-heading font-bold text-primary\">Heading</h2>",
+      "notes": "Fluid size via clamp(). Always Sora, never Archivo."
+    },
+    "brand-wordmark": {
+      "snippet": "<span className=\"font-brand text-lg font-bold text-primary\">Ollinlab</span>",
+      "notes": "Archivo font. Used exclusively for the 'Ollinlab' name in header and footer."
+    }
+  }
+}
