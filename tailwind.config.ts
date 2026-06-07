@@ -10,9 +10,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Plus Jakarta Sans', 'sans-serif'],
-        headline: ['Plus Jakarta Sans', 'sans-serif'],
-        code: ['monospace'],
+        body: ['Sora', 'sans-serif'],
+        headline: ['Sora', 'sans-serif'],
+        brand: ['Archivo', 'sans-serif'],
+        code: ['JetBrains Mono', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -88,12 +89,22 @@ export default {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
+        fadeInQuick: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        marquee: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         fadeInUp: 'fadeInUp 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards',
         fadeIn: 'fadeIn 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+        fadeInQuick: 'fadeInQuick 0.25s cubic-bezier(0.25, 1, 0.5, 1) forwards',
+        marquee: 'marquee 30s linear infinite',
       },
     },
   },

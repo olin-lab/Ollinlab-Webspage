@@ -3,20 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Psycho - Desglose de Produccion</title>
+    <title>Psycho - Desglose de Producción</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <style>
         :root {
-            --color-int: #D4E6F1;
-            --color-ext: #FDEBD0;
-            --color-character: #D6EAF8;
-            --color-costume: #D5F5E3;
-            --color-prop: #FCF3CF;
-            --color-fx: #FADBD8;
-            --color-makeup: #E8DAEF;
-            --color-vehicle: #F8BBD0;
-            --color-header: #34495E;
-            --color-text: #2C3E50;
+            --color-int: hsl(210 80% 78%);
+            --color-ext: hsl(25 85% 75%);
+            --color-character: hsl(165 65% 70%);
+            --color-costume: hsl(145 60% 72%);
+            --color-prop: hsl(45 85% 72%);
+            --color-fx: hsl(0 70% 78%);
+            --color-makeup: hsl(275 55% 75%);
+            --color-vehicle: hsl(340 65% 78%);
+            --color-header: hsl(240 10% 9%);
+            --color-text: hsl(240 10% 9%);
+            --color-muted: hsl(240 5% 40%);
+            --color-border: hsl(240 6% 90%);
+            --color-surface: hsl(240 5% 96%);
+            --color-bg: hsl(0 0% 99%);
             --tab-bar-h: 52px;
+            --radius: 0.375rem;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,24 +50,29 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            font-size: 16px;
-            line-height: 1.5;
+            font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 15px;
+            line-height: 1.625;
             color: var(--color-text);
             max-width: 1200px;
             margin: 0 auto;
             padding: 20px;
-            background: #f5f5f5;
+            background: var(--color-bg);
+            -webkit-font-smoothing: antialiased;
         }
 
         h1 {
-            font-size: 1.8rem;
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
             margin-bottom: 1rem;
             color: var(--color-header);
         }
 
         h2 {
-            font-size: 1.4rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
             margin: 1.5rem 0 1rem;
             color: var(--color-header);
         }
@@ -67,9 +80,8 @@
         /* ===== TAB NAVIGATION ===== */
         .tab-bar {
             display: flex;
-            background: white;
-            border-radius: 8px 8px 0 0;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: var(--color-bg);
+            border-bottom: 1px solid var(--color-border);
             margin-bottom: 0;
             overflow-x: auto;
             position: -webkit-sticky;
@@ -81,32 +93,34 @@
         .tab-bar a {
             flex: 1;
             min-width: 120px;
-            padding: 14px 20px;
+            padding: 12px 20px;
             text-align: center;
             text-decoration: none;
-            color: var(--color-text);
-            font-weight: 500;
-            border-bottom: 3px solid transparent;
-            transition: border-color 0.2s, background 0.2s;
+            color: var(--color-muted);
+            font-weight: 400;
+            font-size: 0.85rem;
+            letter-spacing: 0.01em;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: border-color 0.2s, color 0.2s;
         }
 
         .tab-bar a:hover {
-            background: #f8f9fa;
+            color: var(--color-text);
         }
 
         /* Tab button active state */
         .tab-bar a.tab-active {
-            border-bottom-color: var(--color-header);
-            background: #f8f9fa;
+            border-bottom-color: hsl(165 75% 48%);
+            color: var(--color-text);
+            font-weight: 500;
         }
 
         .tab-content {
             display: none;
-            background: white;
-            border-radius: 0 0 8px 8px;
+            background: var(--color-bg);
             padding: 20px;
             margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         /* No-JS fallback: show first tab */
@@ -123,36 +137,42 @@
 
         /* ===== SUMMARY STATS ===== */
         .summary {
-            background: white;
+            background: var(--color-bg);
             padding: 20px;
-            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
             margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 15px;
+            gap: 1px;
             margin-top: 15px;
+            background: var(--color-border);
+            border-radius: var(--radius);
+            overflow: hidden;
         }
 
         .stat {
             text-align: center;
-            padding: 15px 10px;
-            background: #f8f9fa;
-            border-radius: 8px;
+            padding: 16px 10px;
+            background: var(--color-bg);
         }
 
         .stat-value {
-            font-size: 2rem;
-            font-weight: bold;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 500;
             color: var(--color-header);
         }
 
         .stat-label {
-            font-size: 0.85rem;
-            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color-muted);
             margin-top: 4px;
         }
 
@@ -161,27 +181,30 @@
         }
 
         .onboarding-synopsis {
-            background: #f0f4f8;
-            border-left: 3px solid var(--color-header);
-            border-radius: 4px;
+            background: var(--color-surface);
+            border-left: 2px solid var(--color-header);
+            border-radius: 0 var(--radius) var(--radius) 0;
             padding: 12px 16px;
         }
         .onboarding-synopsis p {
             font-style: italic;
-            color: #444;
+            color: var(--color-muted);
         }
 
         /* ===== COLOR LEGEND ===== */
         .legend {
             margin-top: 20px;
             padding-top: 15px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--color-border);
         }
 
         .legend-title {
-            font-weight: 600;
-            font-size: 0.85rem;
-            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color-muted);
             margin-bottom: 10px;
         }
 
@@ -200,10 +223,10 @@
         }
 
         .swatch {
-            width: 24px;
-            height: 24px;
-            border-radius: 4px;
-            border: 1px solid rgba(0,0,0,0.1);
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid var(--color-border);
         }
 
         .swatch.int { background: var(--color-int); }
@@ -217,36 +240,38 @@
 
         /* ===== CHARACTER STRIP BOARD ===== */
         .character-lane {
-            background: white;
-            margin-bottom: 12px;
-            border-radius: 8px;
+            background: var(--color-bg);
+            margin-bottom: 8px;
+            border-radius: var(--radius);
             scroll-snap-margin-top: 200px;
             scroll-margin-top: 200px;
             overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--color-border);
         }
 
         .character-lane-header {
-            padding: 12px 16px;
-            background: var(--color-character);
+            padding: 10px 16px;
+            background: var(--color-surface);
             display: flex;
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
+            border-bottom: 1px solid var(--color-border);
         }
 
         .character-lane-header:hover {
-            background: #C5DCE8;
+            background: var(--color-border);
         }
 
         .character-name {
             font-weight: 600;
-            font-size: 1rem;
+            font-size: 0.9rem;
         }
 
         .character-scene-count {
-            font-size: 0.85rem;
-            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--color-muted);
         }
 
         .character-lane-body {
@@ -262,25 +287,28 @@
 
         .scene-pill {
             display: inline-block;
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
             font-weight: 500;
             text-decoration: none;
             color: var(--color-text);
             min-width: 40px;
             text-align: center;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
         }
 
-        .scene-pill.int { background: var(--color-int); }
-        .scene-pill.ext { background: var(--color-ext); }
+        .scene-pill.int { background: var(--color-int); border-color: var(--color-int); }
+        .scene-pill.ext { background: var(--color-ext); border-color: var(--color-ext); }
         .scene-pill:hover { opacity: 0.8; }
 
         .dept-summary {
             font-size: 0.85rem;
-            color: #666;
+            color: var(--color-muted);
             padding-top: 8px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--color-border);
         }
 
         .dept-summary span {
@@ -288,11 +316,11 @@
         }
 
         /* ===== DEPARTMENT DETAILS (Character Tab) ===== */
-        .dept-details { padding-top: 8px; border-top: 1px solid #eee; }
+        .dept-details { padding-top: 8px; border-top: 1px solid var(--color-border); }
         .dept-section { margin-bottom: 4px; }
         .dept-section summary {
-            font-size: 0.85rem; color: #666; cursor: pointer;
-            padding: 6px 10px; border-radius: 4px;
+            font-size: 0.85rem; color: var(--color-muted); cursor: pointer;
+            padding: 6px 10px; border-radius: var(--radius);
             display: flex; align-items: center;
         }
         .dept-section.vestuario summary:hover { background: var(--color-costume); }
@@ -300,13 +328,13 @@
         .dept-section.maquillaje summary:hover { background: var(--color-makeup); }
         .dept-item-list {
             list-style: none; padding: 4px 8px 8px 16px;
-            font-size: 0.85rem; color: #555;
+            font-size: 0.85rem; color: var(--color-text);
         }
         .dept-item-list li {
-            padding: 4px 0; border-bottom: 1px solid #f0f0f0;
+            padding: 4px 0; border-bottom: 1px solid var(--color-border);
         }
         .dept-item-list li:last-child { border-bottom: none; }
-        .dept-item-desc { color: #888; font-size: 0.8rem; }
+        .dept-item-desc { color: var(--color-muted); font-size: 0.8rem; }
         .dept-item-scenes {
             display: inline-flex; flex-wrap: wrap; gap: 3px;
             margin-left: 6px; vertical-align: middle;
@@ -327,26 +355,26 @@
         .location-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
+            gap: 12px;
         }
 
         .location-card {
-            background: white;
-            border-radius: 8px;
+            background: var(--color-bg);
+            border-radius: var(--radius);
             padding: 16px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--color-border);
             scroll-snap-margin-top: 200px;
             scroll-margin-top: 200px;
             position: relative;
         }
 
         .location-card.has-fx {
-            border-left: 4px solid var(--color-fx);
+            border-left: 2px solid var(--color-fx);
         }
 
         .location-name {
             font-weight: 600;
-            font-size: 1rem;
+            font-size: 0.9rem;
             margin-bottom: 8px;
             color: var(--color-header);
         }
@@ -355,7 +383,7 @@
             display: flex;
             gap: 12px;
             font-size: 0.85rem;
-            color: #666;
+            color: var(--color-muted);
             margin-bottom: 10px;
         }
 
@@ -364,9 +392,9 @@
         }
 
         .density-bar {
-            height: 8px;
-            background: #eee;
-            border-radius: 4px;
+            height: 3px;
+            background: var(--color-border);
+            border-radius: 2px;
             overflow: hidden;
             margin-bottom: 10px;
         }
@@ -374,13 +402,13 @@
         .density-bar-fill {
             height: 100%;
             background: var(--color-header);
-            border-radius: 4px;
+            border-radius: 2px;
             transition: width 0.3s;
         }
 
         .location-characters {
             font-size: 0.85rem;
-            color: #666;
+            color: var(--color-muted);
         }
 
         .location-fx-badge {
@@ -397,23 +425,24 @@
 
         /* ===== RECURRING ITEMS PANEL ===== */
         .recurring-panel {
-            background: white;
-            border-radius: 8px;
+            background: var(--color-bg);
+            border-radius: var(--radius);
             margin-top: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--color-border);
         }
 
         .recurring-panel summary {
-            padding: 16px;
+            padding: 14px 16px;
             cursor: pointer;
             font-weight: 600;
+            font-size: 0.9rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .recurring-panel summary:hover {
-            background: #f8f9fa;
+            background: var(--color-surface);
         }
 
         .recurring-content {
@@ -425,12 +454,15 @@
         }
 
         .recurring-category-title {
-            font-weight: 600;
-            font-size: 0.9rem;
-            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--color-muted);
             margin-bottom: 8px;
             padding-bottom: 4px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--color-border);
         }
 
         .recurring-item {
@@ -438,7 +470,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--color-border);
             font-size: 0.9rem;
         }
 
@@ -451,24 +483,25 @@
         }
 
         .recurring-item-scenes {
-            color: #2980B9;
+            color: var(--color-muted);
             font-size: 0.85rem;
         }
 
         .recurring-item-count {
+            font-family: 'JetBrains Mono', monospace;
             min-width: 60px;
             text-align: right;
-            color: #666;
-            font-size: 0.85rem;
+            color: var(--color-muted);
+            font-size: 0.8rem;
         }
 
         /* ===== SCENE CARDS ===== */
         .scene-card {
-            background: white;
-            margin-bottom: 10px;
-            border-radius: 8px;
+            background: var(--color-bg);
+            margin-bottom: 6px;
+            border-radius: var(--radius);
             overflow: hidden;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--color-border);
             scroll-snap-margin-top: 120px;
             scroll-margin-top: 120px;
         }
@@ -476,7 +509,7 @@
         /* Scene card header (clickable toggle) */
         .scene-card-open,
         .scene-card-close {
-            padding: 15px;
+            padding: 12px 15px;
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -489,17 +522,17 @@
 
         .scene-card-open:hover,
         .scene-card-close:hover {
-            background: #f8f9fa;
+            background: var(--color-surface);
         }
 
         .scene-card.int .scene-card-open,
         .scene-card.int .scene-card-close {
-            border-left: 4px solid var(--color-int);
+            border-left: 2px solid var(--color-int);
         }
 
         .scene-card.ext .scene-card-open,
         .scene-card.ext .scene-card-close {
-            border-left: 4px solid var(--color-ext);
+            border-left: 2px solid var(--color-ext);
         }
 
         /* Toggle logic: hide close link + content by default, show on :target */
@@ -510,8 +543,9 @@
         .scene-card.open .scene-content { display: block; }
 
         .scene-number {
-            font-weight: bold;
-            font-size: 1.2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 1rem;
             min-width: 50px;
         }
 
@@ -526,8 +560,9 @@
 
         .badge {
             padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 0.75rem;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
             font-weight: 500;
         }
 
@@ -570,7 +605,7 @@
 
         .item {
             padding: 8px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--color-border);
             min-height: 44px;
         }
 
@@ -584,14 +619,14 @@
 
         .item-desc {
             font-size: 0.9rem;
-            color: #666;
+            color: var(--color-muted);
             margin-top: 4px;
         }
 
         /* Cross-scene linking notation */
         .item-also {
             font-size: 0.8rem;
-            color: #2980B9;
+            color: var(--color-muted);
             font-style: italic;
             margin-top: 4px;
         }
@@ -599,46 +634,46 @@
         /* Ambientacion items - visually distinct subsection */
         .item.ambientacion {
             margin-left: 16px;
-            background: #FAFAFA;
+            background: var(--color-surface);
             border-left: 2px solid var(--color-prop);
         }
 
         /* ===== SCENE DESCRIPTION ===== */
         .scene-description {
-            font-size: 0.92rem;
-            color: #444;
+            font-size: 0.88rem;
+            color: var(--color-muted);
             line-height: 1.6;
             padding: 10px 14px;
             margin-bottom: 12px;
-            background: #FAFAFA;
-            border-left: 3px solid var(--color-header);
-            border-radius: 0 6px 6px 0;
+            background: var(--color-surface);
+            border-left: 2px solid var(--color-header);
+            border-radius: 0 var(--radius) var(--radius) 0;
         }
         .badge-page {
-            background: #F0F0F0;
-            color: #666;
-            font-size: 0.7rem;
+            background: var(--color-surface);
+            color: var(--color-muted);
+            font-size: 0.65rem;
         }
         .badge-eighths {
-            background: #FFF8E1;
-            color: #F57F17;
-            font-size: 0.7rem;
-            font-weight: 600;
+            background: hsl(48 60% 92%);
+            color: hsl(40 80% 30%);
+            font-size: 0.65rem;
+            font-weight: 500;
         }
         .badge-day {
-            background: #E3F2FD;
-            color: #1565C0;
-            font-size: 0.7rem;
-            font-weight: 600;
+            background: hsl(210 40% 94%);
+            color: hsl(210 60% 30%);
+            font-size: 0.65rem;
+            font-weight: 500;
         }
 
         /* ===== CONTINUITY ===== */
         .badge-continuity {
-            background: #E8DAEF;
-            font-size: 0.7rem;
+            background: hsl(275 30% 92%);
+            font-size: 0.65rem;
         }
         .continuity-item {
-            border-left: 3px solid #8E44AD;
+            border-left: 2px solid hsl(275 30% 55%);
             padding-left: 12px;
         }
 
@@ -647,66 +682,74 @@
         .category.musica summary { background: #FFF3E0; }
         .category.vehiculos summary { background: var(--color-vehicle); }
         .category.animales summary { background: #FFF8E1; }
-        .item-state { color: #C0392B; font-weight: 600; font-size: 0.8rem; }
-        .item-notes { color: #888; font-size: 0.8rem; font-style: italic; margin-top: 2px; }
+        .item-state { color: hsl(0 55% 45%); font-weight: 600; font-size: 0.8rem; }
+        .item-notes { color: var(--color-muted); font-size: 0.8rem; font-style: italic; margin-top: 2px; }
 
         /* ===== VEHICLE BREAKDOWN TAB ===== */
         .vehicle-timeline {
-            background: #fff;
-            border-radius: 10px;
-            padding: 16px 20px;
-            margin-bottom: 16px;
-            border: 1px solid #E0E0E0;
+            background: var(--color-bg);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border: 1px solid var(--color-border);
         }
         .vehicle-timeline-header {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--color-vehicle);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: -14px -16px 12px;
+            padding: 10px 16px;
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
         }
         .vehicle-timeline-type {
-            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
             font-weight: 400;
-            color: #666;
+            color: var(--color-muted);
         }
         .vehicle-section-title {
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin: 12px 0 8px;
-            color: var(--color-header);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin: 16px 0 8px;
+            color: var(--color-muted);
         }
         .vehicle-card {
-            background: #F8F9FA;
-            border-radius: 8px;
+            background: var(--color-bg);
+            border-radius: var(--radius);
             padding: 12px 16px;
-            margin-bottom: 10px;
-            border-left: 3px solid #E91E63;
+            margin-bottom: 6px;
+            border: 1px solid var(--color-border);
+            border-left: 2px solid var(--color-vehicle);
         }
         .vehicle-card.atmosphere {
-            border-left-color: #90A4AE;
+            border-left-color: var(--color-muted);
         }
         .vehicle-card-title {
             font-weight: 600;
-            font-size: 0.95rem;
-            margin-bottom: 4px;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
         }
         .vehicle-card-desc {
             font-size: 0.85rem;
-            color: #555;
-            margin-bottom: 6px;
+            color: var(--color-muted);
+            margin-bottom: 8px;
         }
         .vehicle-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            font-size: 0.8rem;
-            color: #666;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--color-muted);
         }
         .vehicle-meta span {
-            background: #E8F5E9;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
             padding: 2px 8px;
-            border-radius: 4px;
+            border-radius: 3px;
         }
         .badge-stunt {
             background: #FFEBEE !important;
@@ -727,39 +770,41 @@
             display: flex;
             flex-wrap: wrap;
             gap: 4px;
-            margin-top: 6px;
+            margin-top: 8px;
         }
         .vehicle-no-data {
             text-align: center;
-            color: #999;
+            color: var(--color-muted);
             padding: 40px 20px;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
         }
 
         .generated {
             text-align: center;
             margin-top: 30px;
-            font-size: 0.85rem;
-            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--color-muted);
         }
 
         /* ===== CHRONOLOGICAL CONTEXT ===== */
         .scene-chrono-context {
-            background: #F8F9FA;
-            border-left: 3px solid #7F8C8D;
-            border-radius: 0 6px 6px 0;
+            background: var(--color-surface);
+            border-left: 2px solid var(--color-muted);
+            border-radius: 0 var(--radius) var(--radius) 0;
             padding: 10px 14px;
             margin-bottom: 12px;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             line-height: 1.5;
         }
 
         .chrono-label {
-            font-weight: 600;
-            font-size: 0.8rem;
-            color: #7F8C8D;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 0.65rem;
+            color: var(--color-muted);
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.08em;
             margin-bottom: 6px;
         }
 
@@ -778,12 +823,14 @@
 
         .chrono-scene-link {
             display: inline-block;
-            background: #EBF0F5;
-            color: #2980B9;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
             padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.78rem;
-            font-weight: 600;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
             text-decoration: none;
             white-space: nowrap;
             min-width: 48px;
@@ -791,12 +838,12 @@
         }
 
         .chrono-scene-link:hover {
-            background: #D6EAF8;
-            color: #1A5276;
+            background: var(--color-border);
+            color: var(--color-header);
         }
 
         .chrono-desc {
-            color: #555555;
+            color: var(--color-muted);
             flex: 1;
         }
 
@@ -805,44 +852,41 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
             background: var(--color-header);
             color: white;
             display: none;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            font-size: 1.4rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            font-size: 1.1rem;
+            border: 1px solid var(--color-header);
             z-index: 100;
-            opacity: 0.85;
         }
-        .back-to-top:hover { opacity: 1; }
+        .back-to-top:hover { background: hsl(240 10% 20%); }
 
         /* ===== HELP BUTTON ===== */
         .help-btn {
             position: fixed;
             bottom: 24px;
             left: 24px;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius);
             background: var(--color-header);
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
             border: none;
-            font-size: 1.3rem;
-            font-weight: bold;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            font-size: 1rem;
+            font-weight: 600;
             z-index: 100;
-            opacity: 0.85;
             cursor: pointer;
         }
-        .help-btn:hover { opacity: 1; }
+        .help-btn:hover { background: hsl(240 10% 20%); }
 
         /* ===== ONBOARDING OVERLAY ===== */
         .onboarding-overlay {
@@ -858,20 +902,21 @@
         }
         .onboarding-overlay.visible {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: center;
-            overflow-y: auto;
             padding: 24px 16px;
         }
         .onboarding-card {
-            background: white;
-            border-radius: 12px;
+            background: var(--color-bg);
+            border-radius: var(--radius);
             max-width: 560px;
             width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             padding: 32px;
             position: relative;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            flex-shrink: 0;
+            border: 1px solid var(--color-border);
             opacity: 0;
             transition: opacity 0.3s ease;
         }
@@ -884,34 +929,38 @@
             right: 16px;
             background: none;
             border: none;
-            font-size: 0.85rem;
-            color: #999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--color-muted);
             cursor: pointer;
             padding: 4px 8px;
         }
         .onboarding-skip:hover { color: var(--color-text); }
         .onboarding-card h2 {
-            font-size: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
             margin-bottom: 8px;
             color: var(--color-header);
         }
         .onboarding-card .onboarding-subtitle {
-            font-size: 1rem;
-            color: #666;
+            font-size: 0.9rem;
+            color: var(--color-muted);
             margin-bottom: 20px;
         }
         .onboarding-section {
             margin-bottom: 20px;
         }
         .onboarding-section h3 {
-            font-size: 1.05rem;
+            font-size: 0.95rem;
+            font-weight: 600;
             color: var(--color-header);
             margin-bottom: 6px;
         }
         .onboarding-section p {
-            font-size: 0.9rem;
-            color: #555;
-            line-height: 1.5;
+            font-size: 0.85rem;
+            color: var(--color-muted);
+            line-height: 1.6;
             margin: 0;
         }
         .onboarding-colors {
@@ -924,52 +973,56 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            font-size: 0.8rem;
-            color: #555;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--color-muted);
         }
         .onboarding-colors .onboarding-swatch span {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             border-radius: 3px;
-            border: 1px solid rgba(0,0,0,0.1);
+            border: 1px solid var(--color-border);
             display: inline-block;
         }
         .onboarding-glossary {
-            background: #f8f9fa;
-            border-radius: 6px;
+            background: var(--color-surface);
+            border-radius: var(--radius);
             padding: 10px 14px;
             margin-top: 12px;
             font-size: 0.8rem;
-            color: #666;
+            color: var(--color-muted);
         }
         .onboarding-glossary strong { color: var(--color-text); }
         .onboarding-start {
             display: block;
             width: 100%;
-            padding: 12px;
+            padding: 11px;
             margin-top: 8px;
             background: var(--color-header);
-            color: white;
+            color: hsl(0 0% 99%);
             border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
+            border-radius: var(--radius);
+            font-family: 'Sora', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
             cursor: pointer;
         }
-        .onboarding-start:hover { opacity: 0.9; }
+        .onboarding-start:hover { background: hsl(240 10% 20%); }
 
         /* ===== TAB TOC (Sticky Index — Characters & Locations) ===== */
         .tab-toc {
-            background: white;
+            background: var(--color-bg);
             padding: 10px 16px;
             margin: -20px -20px 16px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--color-border);
         }
         .toc-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: var(--color-muted);
             text-transform: uppercase;
+            letter-spacing: 0.08em;
             margin-bottom: 6px;
         }
         .toc-links {
@@ -980,14 +1033,15 @@
         .toc-link {
             font-size: 0.8rem;
             text-decoration: none;
-            color: var(--color-header);
+            color: var(--color-text);
             padding: 2px 6px;
             border-radius: 3px;
         }
-        .toc-link:hover { background: #E8E8E8; }
+        .toc-link:hover { background: var(--color-surface); }
         .toc-link .toc-count {
-            font-size: 0.7rem;
-            color: #999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--color-muted);
             font-weight: 400;
         }
 
@@ -1001,35 +1055,40 @@
         }
         .alpha-letter {
             display: inline-block;
-            width: 32px;
-            height: 32px;
-            line-height: 32px;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
             text-align: center;
-            border-radius: 4px;
-            font-weight: 600;
-            font-size: 0.85rem;
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 0.75rem;
             text-decoration: none;
-            color: var(--color-header);
+            color: var(--color-text);
         }
-        .alpha-letter:hover { background: var(--color-character); }
-        .alpha-letter.disabled { color: #ccc; pointer-events: none; }
+        .alpha-letter:hover { background: var(--color-surface); }
+        .alpha-letter.disabled { color: var(--color-border); pointer-events: none; }
 
         /* ===== SEARCH INPUT ===== */
         .search-input {
             width: 100%;
-            padding: 10px 14px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 0.9rem;
+            padding: 9px 14px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            font-family: 'Sora', sans-serif;
+            font-size: 0.85rem;
+            background: var(--color-bg);
         }
         .search-input:focus {
             outline: 2px solid var(--color-header);
+            outline-offset: -1px;
             border-color: transparent;
         }
         .search-hidden { display: none !important; }
         .search-count {
-            font-size: 0.8rem;
-            color: #999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--color-muted);
             margin-top: 4px;
         }
 
@@ -1042,12 +1101,13 @@
         }
         .filter-btn {
             padding: 5px 12px;
-            border: 1px solid #ddd;
-            border-radius: 16px;
-            font-size: 0.8rem;
+            border: 1px solid var(--color-border);
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
             font-weight: 500;
             cursor: pointer;
-            background: white;
+            background: var(--color-bg);
             color: var(--color-text);
             transition: background 0.15s, border-color 0.15s;
         }
@@ -1064,11 +1124,10 @@
             position: sticky;
             top: var(--tab-bar-h);
             z-index: 10;
-            background: white;
+            background: var(--color-bg);
             padding: 10px 16px;
             margin: -20px -20px 12px;
-            border-bottom: 1px solid #eee;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-bottom: 1px solid var(--color-border);
             display: flex;
             align-items: center;
             gap: 12px;
@@ -1089,21 +1148,24 @@
             flex-shrink: 0;
         }
         .scene-nav-bar .scene-jump label {
-            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
             font-weight: 500;
-            color: #666;
+            color: var(--color-muted);
             white-space: nowrap;
         }
         .scene-nav-bar .scene-jump input {
             width: 64px;
             padding: 6px 8px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 0.85rem;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
             text-align: center;
         }
         .scene-nav-bar .scene-jump input:focus {
             outline: 2px solid var(--color-header);
+            outline-offset: -1px;
             border-color: transparent;
         }
         .scene-nav-bar .tab-search {
@@ -1125,11 +1187,10 @@
             right: 0;
             max-height: 280px;
             overflow-y: auto;
-            background: white;
-            border: 1px solid #ddd;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
             border-top: none;
-            border-radius: 0 0 6px 6px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            border-radius: 0 0 var(--radius) var(--radius);
             list-style: none;
             margin: 0;
             padding: 0;
@@ -1142,19 +1203,20 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #f5f5f5;
+            border-bottom: 1px solid var(--color-border);
         }
         .location-dropdown li:hover,
         .location-dropdown li.highlighted {
-            background: #EBF0F5;
+            background: var(--color-surface);
         }
         .location-dropdown li .loc-name {
-            color: var(--color-header);
+            color: var(--color-text);
             font-weight: 500;
         }
         .location-dropdown li .loc-meta {
-            font-size: 0.75rem;
-            color: #999;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--color-muted);
             white-space: nowrap;
             margin-left: 12px;
         }
@@ -1164,11 +1226,12 @@
         .summary-table-panel > summary {
             padding: 12px 16px;
             font-weight: 600;
+            font-size: 0.9rem;
             cursor: pointer;
-            background: #F8F9FA;
-            border-radius: 8px;
+            background: var(--color-surface);
+            border-radius: var(--radius);
         }
-        .summary-table-panel > summary:hover { background: #EEF0F2; }
+        .summary-table-panel > summary:hover { background: var(--color-border); }
         .scene-summary-table {
             width: 100%;
             border-collapse: collapse;
@@ -1179,20 +1242,23 @@
             text-align: left;
             padding: 8px 10px;
             background: var(--color-header);
-            color: white;
+            color: hsl(0 0% 99%);
+            font-family: 'JetBrains Mono', monospace;
             font-weight: 500;
-            font-size: 0.8rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
             position: -webkit-sticky;
             position: sticky;
             top: var(--tab-bar-h);
         }
         .scene-summary-table td {
             padding: 6px 10px;
-            border-bottom: 1px solid #f0f0f0;
+            border-bottom: 1px solid var(--color-border);
         }
-        .scene-summary-table tr:hover { background: #F8F9FA; }
+        .scene-summary-table tr:hover { background: var(--color-surface); }
         .scene-summary-table a {
-            color: var(--color-header);
+            color: var(--color-text);
             font-weight: 600;
             text-decoration: none;
         }
@@ -1206,42 +1272,44 @@
         }
         .view-toggle-btn {
             padding: 6px 14px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
             font-size: 0.8rem;
             cursor: pointer;
-            background: white;
+            background: var(--color-bg);
             color: var(--color-text);
         }
         .view-toggle-btn.active {
             background: var(--color-header);
-            color: white;
+            color: hsl(0 0% 99%);
             border-color: var(--color-header);
         }
 
         /* ===== LOCATION GROUPS (Grouped View) ===== */
         .location-group {
-            margin-bottom: 16px;
-            border-radius: 8px;
+            margin-bottom: 8px;
+            border-radius: var(--radius);
             overflow: hidden;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid var(--color-border);
             scroll-snap-margin-top: 120px;
             scroll-margin-top: 120px;
         }
         .location-group > summary {
-            padding: 12px 16px;
-            background: #EBF0F5;
+            padding: 10px 16px;
+            background: var(--color-surface);
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
             font-weight: 600;
+            font-size: 0.9rem;
         }
-        .location-group > summary:hover { background: #D6E4F0; }
+        .location-group > summary:hover { background: var(--color-border); }
         .location-group-name { color: var(--color-header); }
         .location-group-meta {
-            font-size: 0.85rem;
-            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--color-muted);
             font-weight: 400;
         }
         .location-group-body { padding: 8px; }
@@ -1250,13 +1318,15 @@
         .location-scenes {
             margin-top: 10px;
             padding-top: 8px;
-            border-top: 1px solid #eee;
+            border-top: 1px solid var(--color-border);
         }
         .location-scenes-label {
-            font-size: 0.75rem;
-            color: #999;
-            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--color-muted);
+            font-weight: 500;
             text-transform: uppercase;
+            letter-spacing: 0.08em;
             margin-bottom: 4px;
         }
 
@@ -1477,10 +1547,10 @@
             <h2>Bienvenido al Desglose</h2>
             <p class="onboarding-subtitle">Este reporte interactivo contiene el desglose completo de producción con 124 escenas, 39 personajes y 83 ubicaciones.</p>
 
-            <div class='onboarding-section onboarding-synopsis'><h3>&#127902; Sinopsis</h3><p>Mary Crane, agobiada por problemas económicos y un amor prohibido, toma una decisión impulsiva que cambiará su vida: robar una considerable suma de dinero de su empleador. Huyendo de Phoenix, su viaje por carretera se convierte en una espiral de paranoia, con encuentros tensos y la constante amenaza de ser descubierta. </p><p></p><p>Buscando refugio de una tormenta, Mary se detiene en el aislado Motel Bates, regentado por el enigmático y aparentemente inofensivo Norman Bates. Una noche, mientras Mary contempla la posibilidad de enmendar su error, un evento brutal la convierte en la víctima de un misterio mucho más oscuro de lo que jamás imaginó. </p><p></p><p>La desaparición de Mary desencadena una desesperada búsqueda por parte de su hermana Lila y su novio Sam, quienes, junto a un detective privado, siguen un rastro que los lleva directamente al Motel Bates. A medida que profundizan en la verdad, se enfrentan a la perturbadora realidad detrás de Norman y su dominante madre, desenterrando secretos que desafían la cordura y revelan una pesadilla inimaginable.</p></div>
+            <div class='onboarding-section onboarding-synopsis'><h3>Sinopsis</h3><p>Mary Crane, agobiada por problemas económicos y un amor prohibido, toma una decisión impulsiva que cambiará su vida: robar una considerable suma de dinero de su empleador. Huyendo de Phoenix, su viaje por carretera se convierte en una espiral de paranoia, con encuentros tensos y la constante amenaza de ser descubierta. </p><p></p><p>Buscando refugio de una tormenta, Mary se detiene en el aislado Motel Bates, regentado por el enigmático y aparentemente inofensivo Norman Bates. Una noche, mientras Mary contempla la posibilidad de enmendar su error, un evento brutal la convierte en la víctima de un misterio mucho más oscuro de lo que jamás imaginó. </p><p></p><p>La desaparición de Mary desencadena una desesperada búsqueda por parte de su hermana Lila y su novio Sam, quienes, junto a un detective privado, siguen un rastro que los lleva directamente al Motel Bates. A medida que profundizan en la verdad, se enfrentan a la perturbadora realidad detrás de Norman y su dominante madre, desenterrando secretos que desafían la cordura y revelan una pesadilla inimaginable.</p></div>
 
             <div class="onboarding-section">
-                <h3>&#9776; Cuatro pestañas, cuatro formas de explorar</h3>
+                <h3>Cuatro pestañas, cuatro formas de explorar</h3>
                 <p><strong>Personajes</strong> &mdash; ve qué necesita cada personaje en cada escena (vestuario, utilería, maquillaje). Ideal para Vestuario y Maquillaje.<br>
                 <strong>Ubicaciones</strong> &mdash; agrupa escenas por locación. Ideal para Locaciones y Producción.<br>
                 <strong>Escenas</strong> &mdash; desglose escena por escena con toda la información. Ideal para Script, Dirección y 1er AD.<br>
@@ -1488,12 +1558,12 @@
             </div>
 
             <div class="onboarding-section">
-                <h3>&#128269; Búsqueda y filtros</h3>
+                <h3>Búsqueda y filtros</h3>
                 <p>Cada pestaña tiene un buscador en la parte superior. En la pestaña Escenas puedes filtrar por INT/EXT, DIA/NOCHE y FX usando los botones de filtro.</p>
             </div>
 
             <div class="onboarding-section">
-                <h3>&#127912; Los colores tienen significado</h3>
+                <h3>Los colores tienen significado</h3>
                 <div class="onboarding-colors">
                     <span class="onboarding-swatch"><span style="background: var(--color-int);"></span>INT</span>
                     <span class="onboarding-swatch"><span style="background: var(--color-ext);"></span>EXT</span>
@@ -1507,7 +1577,7 @@
             </div>
 
             <div class="onboarding-section">
-                <h3>&#128279; Todo está conectado</h3>
+                <h3>Todo está conectado</h3>
                 <p>Las pastillas de escena (los rectángulos de color como <em>SC 1</em>, <em>SC 45</em>) son enlaces: al hacer clic, saltas directamente a la tarjeta de esa escena en la pestaña Escenas. Cada tarjeta se expande para mostrar el desglose completo por departamento.</p>
             </div>
 
@@ -1523,7 +1593,7 @@
     <button class="help-btn" id="help-btn" aria-label="Mostrar guía de uso" title="Mostrar guía de uso">?</button>
 
     <div id="top"></div>
-    <h1>Psycho - Desglose de Produccion</h1>
+    <h1>Psycho - Desglose de Producción</h1>
 
     <!-- Summary Stats -->
     <div class="summary">
@@ -2782,7 +2852,7 @@
 
     <!-- LOCATIONS TAB -->
     <div class="tab-content" id="ubicaciones">
-        <h2>{L['html_location_view']}</h2>
+        <h2>Vista de Ubicaciones</h2>
 
         <nav class="tab-toc" aria-label="Indice de ubicaciones">
             <div class="toc-label">Ir a:</div>
@@ -4377,7 +4447,7 @@
 
     <!-- SCENES TAB -->
     <div class="tab-content" id="escenas">
-        <h2>{L['html_scene_breakdown']}</h2>
+        <h2>Desglose de Escenas</h2>
 
         <div class="scene-nav-bar" id="scene-nav-bar">
             <div class="view-toggle" id="scene-view-toggle">
@@ -7281,7 +7351,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Sonido agudo del silbato de un policía de tráfico. (Sobresalto, tensión)</span>
@@ -7419,7 +7489,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Sonido insistente de un teléfono sonando dentro de la caseta de la gasolinera. (Inquietante, de urgencia)</span>
@@ -8904,7 +8974,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Voces imaginarias del vendedor de coches y del patrullero en la mente de Mary. (Paranoia, ansiedad)</span>
@@ -9185,7 +9255,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Voz ininteligible y chirriante de una radio de policía. (Amenazante, tensión)</span>
@@ -9454,7 +9524,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Voces imaginarias de Lowery, Caroline y Cassidy en la mente de Mary. (Culpa, miedo)</span>
@@ -9838,7 +9908,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Voces imaginarias de Lowery, Caroline y Cassidy en la mente de Mary. (Culpa, miedo)</span>
@@ -14031,7 +14101,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Sonido de un teléfono sonando a lo lejos. (Suspenso)</span>
@@ -14696,7 +14766,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Timbre de la puerta que suena como una alarma de incendios. (Impactante)</span>
@@ -16460,7 +16530,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Disco de la Sinfonía Eroica de Beethoven encontrado en el cuarto de Norman. (Clásica, dramática)</span>
@@ -17198,7 +17268,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Paisaje sonoro ambiental de una multitud parloteando, tráfico y conmoción general fuera de un juzgado. (Ansioso, mórbidamente curioso)</span>
@@ -17579,7 +17649,7 @@
                 </details>
 
                 <details class="category musica">
-                    <summary>{L['html_music']}</summary>
+                    <summary>Música</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">El sonido distintivo y cercano del zumbido de una mosca. (Inquietante, tenso)</span>
@@ -17602,7 +17672,7 @@
                 </details>
 
                 <details class="category animales">
-                    <summary>{L['html_animals']}</summary>
+                    <summary>Animales</summary>
                     <div class="item-list">
                         <div class="item">
                             <span class="item-title">Insect</span>
@@ -18850,7 +18920,7 @@
     </div>
 
     <div class="tab-content" id="vehiculos">
-        <h2>{L['html_vehicle_breakdown']}</h2>
+        <h2>Desglose de Vehículos</h2>
 
         <div class="vehicle-timeline">
             <div class="vehicle-timeline-header">
@@ -19693,6 +19763,19 @@
                 backBtn.style.display = window.scrollY > 500 ? 'flex' : 'none';
             });
         }
+    })();
+    </script>
+    <script>
+    // Color vehicle scene pills by INT/EXT
+    (function() {
+        document.querySelectorAll('.vehicle-scenes .scene-pill').forEach(function(pill) {
+            var sceneId = pill.getAttribute('href');
+            if (!sceneId) return;
+            var sceneCard = document.querySelector(sceneId);
+            if (!sceneCard) return;
+            var intExt = sceneCard.getAttribute('data-int-ext');
+            if (intExt) pill.classList.add(intExt);
+        });
     })();
     </script>
 </body>

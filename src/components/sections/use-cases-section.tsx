@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo, createContext, useContext } from 'react';
+import { useI18n } from '@/lib/i18n';
 
 // ── Color palette ──
 const PRIMARY = 'hsl(240 10% 9%)';
@@ -8,6 +9,7 @@ const BG = 'hsl(0 0% 99%)';
 const ACCENT = 'hsl(258 30% 35%)';
 const MUTED = 'hsl(240 5% 40%)';
 const BORDER = 'hsl(240 6% 90%)';
+const TEAL = 'hsl(165 75% 48%)';
 
 // Dark viewport
 const VP_BG = 'hsl(240 10% 6%)';
@@ -87,6 +89,7 @@ const STAGE_H = 1080;
 // ═══════════════════════════════════════════════════════════════
 function ActOpen() {
   const { localTime: t } = useSprite();
+  const { t: tr } = useI18n();
   const eyebrowOp = window2(t, 0.2, 0.5, 2.6, 0.4);
   const titleOp = window2(t, 0.5, 0.7, 2.6, 0.4);
   const subOp = window2(t, 0.9, 0.6, 2.6, 0.4);
@@ -95,13 +98,13 @@ function ActOpen() {
 
   return (
     <>
-      <div style={{ position: 'absolute', left: 120, top: 360, width: 900 }}>
+      <div style={{ position: 'absolute', left: 120, top: 200, width: 900 }}>
         <div style={{
-          fontFamily: MONO, fontSize: 13, color: MUTED,
+          fontFamily: MONO, fontSize: 16, color: MUTED, fontWeight: 500,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const,
           marginBottom: 28, opacity: eyebrowOp,
         }}>
-          / Today
+          <span style={{ color: TEAL }}>/</span> {tr('anim.today')}
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 128, fontWeight: 600,
@@ -109,39 +112,54 @@ function ActOpen() {
           opacity: titleOp,
           transform: `translateY(${(1 - titleOp) * 16}px)`,
         }}>
-          One person.<br />
-          One task.<br />
-          <span style={{ color: MUTED }}>One at a time.</span>
+          {tr('anim.open.l1')}<br />
+          {tr('anim.open.l2')}<br />
+          <span style={{ color: TEAL }}>{tr('anim.open.l3')}</span>
         </div>
         <div style={{
           marginTop: 40, fontFamily: SANS, fontSize: 22, color: MUTED,
           fontWeight: 300, lineHeight: 1.6, maxWidth: 560, opacity: subOp,
         }}>
-          Your team works. But the work doesn&#39;t scale.
+          {tr('anim.open.sub')}
         </div>
       </div>
 
-      <div style={{
-        position: 'absolute', right: 200, top: 460,
-        width: 240, height: 110,
-        background: BG, border: `1px solid ${BORDER}`, borderRadius: 6,
-        opacity: cardOp, transform: `translateY(${cardY}px)`,
-        padding: 18, display: 'flex', flexDirection: 'column' as const, gap: 10,
-      }}>
-        <div style={{
-          fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.04em',
-          display: 'flex', justifyContent: 'space-between',
-        }}>
-          <span>task_001</span>
-          <span style={{ color: PRIMARY }}>● active</span>
-        </div>
-        <div style={{ fontFamily: SANS, fontSize: 18, color: PRIMARY, fontWeight: 500, letterSpacing: '-0.01em' }}>
-          Process invoice
-        </div>
-        <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED }}>
-          ~ 8 min · manual
-        </div>
-      </div>
+      {/* Cascading task cards — pile-up of manual work */}
+      {[
+        { id: '001', label: tr('anim.card.process'), time: '~ 8 min', status: 'active', x: 1120, y: 200, delay: 0.5 },
+        { id: '002', label: tr('anim.card.verify'), time: '~ 12 min', status: 'pending', x: 1180, y: 340, delay: 0.7 },
+        { id: '003', label: tr('anim.card.match'), time: '~ 15 min', status: 'pending', x: 1100, y: 480, delay: 0.9 },
+        { id: '004', label: tr('anim.card.flag'), time: '~ 6 min', status: 'queued', x: 1200, y: 620, delay: 1.1 },
+        { id: '005', label: tr('anim.card.route'), time: '~ 20 min', status: 'queued', x: 1140, y: 760, delay: 1.3 },
+      ].map((card) => {
+        const cOp = window2(t, card.delay, 0.5, 2.6, 0.4);
+        const cY = lerp(18, 0, Easing.easeOutQuart(fadeIn(t, card.delay, 0.6)));
+        return (
+          <div key={card.id} style={{
+            position: 'absolute', left: card.x, top: card.y,
+            width: 260, height: 110,
+            background: BG, border: `1px solid ${BORDER}`, borderRadius: 6,
+            opacity: cOp, transform: `translateY(${cY}px)`,
+            padding: 18, display: 'flex', flexDirection: 'column' as const, gap: 10,
+          }}>
+            <div style={{
+              fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.04em',
+              display: 'flex', justifyContent: 'space-between',
+            }}>
+              <span>task_{card.id}</span>
+              <span style={{ color: card.status === 'active' ? PRIMARY : MUTED }}>
+                ● {card.status}
+              </span>
+            </div>
+            <div style={{ fontFamily: SANS, fontSize: 18, color: PRIMARY, fontWeight: 500, letterSpacing: '-0.01em' }}>
+              {card.label}
+            </div>
+            <div style={{ fontFamily: MONO, fontSize: 11, color: MUTED }}>
+              {card.time} · {tr('anim.manual')}
+            </div>
+          </div>
+        );
+      })}
     </>
   );
 }
@@ -151,6 +169,7 @@ function ActOpen() {
 // ═══════════════════════════════════════════════════════════════
 function ActOverload() {
   const { localTime: t } = useSprite();
+  const { t: tr, ta } = useI18n();
 
   const N = 60;
   const tasks = useMemo(() => Array.from({ length: N }, (_, i) => {
@@ -181,13 +200,13 @@ function ActOverload() {
           fontFamily: MONO, fontSize: 13, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / Volume arrives
+          / {tr('anim.overload.eyebrow')}
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 100, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          The manual process <span style={{ color: MUTED }}>collapses.</span>
+          {tr('anim.overload.title1')}<span style={{ color: TEAL }}>{tr('anim.overload.title2')}</span>
         </div>
       </div>
 
@@ -198,7 +217,7 @@ function ActOverload() {
           fontFamily: MONO, fontSize: 12, color: MUTED,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 14,
         }}>
-          Tasks pending
+          {tr('anim.overload.tasks')}
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 168, fontWeight: 600,
@@ -210,7 +229,7 @@ function ActOverload() {
         <div style={{
           fontFamily: MONO, fontSize: 12, color: MUTED, letterSpacing: '0.04em', marginTop: 14,
         }}>
-          ↑ growing · every minute
+          {tr('anim.overload.growing')}
         </div>
       </div>
 
@@ -221,7 +240,7 @@ function ActOverload() {
           const y = lerp(task.y, task.targetY - 540, fall);
           const settled = clamp((t - task.delay - 1.0) / 0.5, 0, 1);
           const jitter = settled > 0 ? Math.sin(t * 8 + i) * 1.0 : 0;
-          const labels = ['Invoice received', 'Client request', 'Pending approval', 'Validate data'];
+          const labels = ta('anim.overload.labels');
 
           return (
             <div key={i} style={{
@@ -253,13 +272,14 @@ function ActOverload() {
 // ═══════════════════════════════════════════════════════════════
 function ActMap() {
   const { localTime: t } = useSprite();
+  const { t: tr, ta } = useI18n();
 
   const quotes = [
-    { x: 760, y: 220, text: '"I send it to Ana on WhatsApp"', delay: 0.4, w: 360 },
-    { x: 1240, y: 320, text: '"it depends on Carlos\'s spreadsheet"', delay: 0.7, w: 380 },
-    { x: 820, y: 460, text: '"sometimes I forget to check"', delay: 1.0, w: 340 },
-    { x: 1280, y: 560, text: '"I copy and paste from the PDF"', delay: 1.3, w: 340 },
-    { x: 880, y: 700, text: '"Marisol approves verbally"', delay: 1.6, w: 340 },
+    { x: 760, y: 220, text: '"I email it and hope someone sees it"', delay: 0.4, w: 400 },
+    { x: 1240, y: 320, text: '"the spreadsheet is on Carlos\'s desktop"', delay: 0.7, w: 420 },
+    { x: 820, y: 460, text: '"I check three systems to find one number"', delay: 1.0, w: 420 },
+    { x: 1280, y: 560, text: '"I retype everything from the scan"', delay: 1.3, w: 380 },
+    { x: 880, y: 700, text: '"approval is a reply-all saying OK"', delay: 1.6, w: 380 },
   ];
 
   const assembleStart = 3.0;
@@ -284,23 +304,22 @@ function ActMap() {
     <>
       <div style={{ position: 'absolute', left: 120, top: 220, width: 600, opacity: titleOp }}>
         <div style={{
-          fontFamily: MONO, fontSize: 13, color: MUTED,
+          fontFamily: MONO, fontSize: 16, color: MUTED, fontWeight: 500,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / 01 — Map
+          <span style={{ color: TEAL }}>/</span> {tr('anim.map.eyebrow')}
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 88, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          How they actually<br />work.
+          {tr('anim.map.title1')}<br />{tr('anim.map.title2')}
         </div>
         <div style={{
           marginTop: 28, fontFamily: SANS, fontSize: 20, color: MUTED,
           lineHeight: 1.6, maxWidth: 480, fontWeight: 300,
         }}>
-          We interview the team. Not the org chart;
-          the real workflow, in their own words.
+          {tr('anim.map.sub')}
         </div>
       </div>
 
@@ -376,6 +395,7 @@ function ActMap() {
 // ═══════════════════════════════════════════════════════════════
 function ActOptimize() {
   const { localTime: t } = useSprite();
+  const { t: tr } = useI18n();
 
   const nodes = [
     { id: 'a', label: 'Request', fx: 820, fy: 280, w: 200, h: 60, kind: 'human' },
@@ -410,23 +430,22 @@ function ActOptimize() {
     <>
       <div style={{ position: 'absolute', left: 120, top: 220, width: 600, opacity: titleOp }}>
         <div style={{
-          fontFamily: MONO, fontSize: 13, color: MUTED,
+          fontFamily: MONO, fontSize: 16, color: MUTED, fontWeight: 500,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / 02 — Optimize
+          <span style={{ color: TEAL }}>/</span> {tr('anim.opt.eyebrow')}
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 88, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          What automates,<br />what stays human.
+          {tr('anim.opt.title1')}<br />{tr('anim.opt.title2')}
         </div>
         <div style={{
           marginTop: 28, fontFamily: SANS, fontSize: 20, color: MUTED,
           lineHeight: 1.6, maxWidth: 480, fontWeight: 300,
         }}>
-          We find bottlenecks, manual validations,
-          approvals over WhatsApp. We decide what the system takes over.
+          {tr('anim.opt.sub')}
         </div>
       </div>
 
@@ -448,7 +467,7 @@ function ActOptimize() {
             display: 'flex', alignItems: 'center', gap: 10,
           }}>
             <span style={{ width: 8, height: 8, background: PRIMARY }} />
-            System
+            {tr('anim.opt.system')}
           </div>
           <div style={{
             position: 'absolute', left: 1100, top: 280,
@@ -477,7 +496,7 @@ function ActOptimize() {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontFamily: MONO, fontSize: 12, color: textColor, letterSpacing: '0.04em',
             boxShadow: isFlag && t < splitStart
-              ? `0 0 0 ${4 + pulse * 6}px hsla(0, 55%, 55%, ${0.15 + pulse * 0.2})`
+              ? `0 0 0 ${4 + pulse * 6}px hsla(165, 75%, 48%, ${0.15 + pulse * 0.2})`
               : 'none',
             transition: `background 600ms ${EASE}, color 600ms ${EASE}, border-color 600ms ${EASE}, box-shadow 200ms`,
           }}>
@@ -487,8 +506,8 @@ function ActOptimize() {
       })}
 
       {[
-        { x: 1340 + 210, y: 280, text: 'unstructured channel' },
-        { x: 1080 + 210, y: 420, text: 'manual data entry' },
+        { x: 1340 + 220, y: 280, text: 'no audit trail' },
+        { x: 1340 + 220, y: 420, text: 'error-prone input' },
       ].map((f, i) => {
         const op = fadeIn(t, 0.7 + i * 0.4, 0.5) * fadeOut(t, splitStart, 0.5);
         return (
@@ -515,6 +534,7 @@ function ActOptimize() {
 // ═══════════════════════════════════════════════════════════════
 function ActBuild() {
   const { localTime: t } = useSprite();
+  const { t: tr } = useI18n();
 
   const aiNodes = [
     { x: 1100, y: 320, label: 'parse', icon: '⌬' },
@@ -553,23 +573,22 @@ function ActBuild() {
     <>
       <div style={{ position: 'absolute', left: 120, top: 220, width: 560, opacity: titleOp }}>
         <div style={{
-          fontFamily: MONO, fontSize: 13, color: MUTED,
+          fontFamily: MONO, fontSize: 16, color: MUTED, fontWeight: 500,
           letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 22,
         }}>
-          / 03 — Build
+          <span style={{ color: TEAL }}>/</span> {tr('anim.build.eyebrow')}
         </div>
         <div style={{
           fontFamily: SANS, fontSize: 88, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.05,
         }}>
-          The system<br />runs itself.
+          {tr('anim.build.title1')}<br />{tr('anim.build.title2')}
         </div>
         <div style={{
           marginTop: 28, fontFamily: SANS, fontSize: 20, color: MUTED,
           lineHeight: 1.6, maxWidth: 460, fontWeight: 300,
         }}>
-          Documents in, structured data out.
-          Reliable, auditable, into the tools you already use.
+          {tr('anim.build.sub')}
         </div>
       </div>
 
@@ -611,9 +630,9 @@ function ActBuild() {
             width: 8, height: 8, borderRadius: '50%', background: VP_SUCCESS,
             boxShadow: `0 0 ${4 + statusPulse * 8}px ${VP_SUCCESS}`,
           }} />
-          <span style={{ color: VP_TEXT_MID }}>system.online</span>
+          <span style={{ color: VP_TEXT_MID }}>{tr('anim.build.status')}</span>
           <span style={{ color: VP_BORDER }}>|</span>
-          <span>throughput · 4,800 / day</span>
+          <span>{tr('anim.build.tools')}</span>
           <span style={{ color: VP_BORDER }}>|</span>
           <span>latency · 1.2s</span>
           <span style={{ color: VP_BORDER }}>|</span>
@@ -777,8 +796,9 @@ function ActBuild() {
 // ═══════════════════════════════════════════════════════════════
 function ActScale() {
   const { localTime: t } = useSprite();
-  const before = Math.floor(lerp(0, 12, Easing.easeOutQuart(clamp(t / 1.2, 0, 1))));
-  const after = Math.floor(lerp(0, 4800, Easing.easeOutQuart(clamp((t - 0.6) / 1.6, 0, 1))));
+  const { t: tr } = useI18n();
+  const beforeMin = Math.floor(lerp(0, 47, Easing.easeOutQuart(clamp(t / 1.2, 0, 1))));
+  const afterSec = Math.floor(lerp(0, 3, Easing.easeOutQuart(clamp((t - 0.6) / 1.6, 0, 1))));
 
   const titleOp = window2(t, 0.0, 0.5, 5.4, 0.5);
   const beforeOp = fadeIn(t, 0.3, 0.5);
@@ -802,8 +822,8 @@ function ActScale() {
           fontFamily: SANS, fontSize: 84, fontWeight: 600,
           color: PRIMARY, letterSpacing: '-0.03em', lineHeight: 1.1,
         }}>
-          Same company.<br />
-          <span style={{ color: MUTED }}>Different scale.</span>
+          From hours<br />
+          <span style={{ color: TEAL }}>to seconds.</span>
         </div>
       </div>
 
@@ -819,30 +839,28 @@ function ActScale() {
             fontFamily: MONO, fontSize: 12, color: MUTED,
             letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 14,
           }}>
-            Before · manual
+            {tr('anim.scale.before')}
           </div>
           <div style={{
             fontFamily: SANS, fontSize: 168, fontWeight: 600,
             color: MUTED, letterSpacing: '-0.04em', lineHeight: 0.85,
             fontVariantNumeric: 'tabular-nums',
           }}>
-            {before}
+            {beforeMin}
           </div>
           <div style={{
             fontFamily: MONO, fontSize: 12, color: MUTED,
             letterSpacing: '0.16em', textTransform: 'uppercase' as const, marginTop: 12,
           }}>
-            documents / day
+            {tr('anim.scale.minDoc')}
           </div>
         </div>
 
         <div style={{
           alignSelf: 'center', marginTop: 50, opacity: arrowOp,
-          fontFamily: MONO, fontSize: 14, color: PRIMARY,
-          letterSpacing: '0.18em', textTransform: 'uppercase' as const, textAlign: 'center' as const,
+          textAlign: 'center' as const,
         }}>
-          <div style={{ fontSize: 56, color: PRIMARY, marginBottom: 8, lineHeight: 1 }}>→</div>
-          400×
+          <div style={{ fontSize: 56, color: PRIMARY, lineHeight: 1 }}>→</div>
         </div>
 
         <div style={{
@@ -853,20 +871,20 @@ function ActScale() {
             fontFamily: MONO, fontSize: 12, color: PRIMARY,
             letterSpacing: '0.18em', textTransform: 'uppercase' as const, marginBottom: 14,
           }}>
-            After · system
+            {tr('anim.scale.after')}
           </div>
           <div style={{
             fontFamily: SANS, fontSize: 168, fontWeight: 600,
             color: PRIMARY, letterSpacing: '-0.04em', lineHeight: 0.85,
             fontVariantNumeric: 'tabular-nums',
           }}>
-            {after.toLocaleString('en-US')}
+            {afterSec}
           </div>
           <div style={{
             fontFamily: MONO, fontSize: 12, color: PRIMARY,
             letterSpacing: '0.16em', textTransform: 'uppercase' as const, marginTop: 12,
           }}>
-            documents / day
+            {tr('anim.scale.secDoc')}
           </div>
         </div>
       </div>
@@ -876,7 +894,7 @@ function ActScale() {
         textAlign: 'center' as const, opacity: captionOp,
         fontFamily: SANS, fontSize: 22, color: MUTED, fontWeight: 300,
       }}>
-        Same team. No new hires. No chaos.
+        {tr('anim.scale.sub')}
       </div>
     </>
   );
@@ -887,6 +905,7 @@ function ActScale() {
 // ═══════════════════════════════════════════════════════════════
 function ActEnd() {
   const { localTime: t } = useSprite();
+  const { t: tr } = useI18n();
   const eyebrowOp = fadeIn(t, 0.0, 0.5);
   const titleOp = fadeIn(t, 0.3, 0.7);
   const subOp = fadeIn(t, 1.0, 0.7);
@@ -897,24 +916,24 @@ function ActEnd() {
       transform: 'translate(-50%, -50%)', textAlign: 'center' as const,
     }}>
       <div style={{
-        fontFamily: MONO, fontSize: 14, color: MUTED,
+        fontFamily: MONO, fontSize: 16, color: MUTED, fontWeight: 500,
         letterSpacing: '0.26em', textTransform: 'uppercase' as const,
         marginBottom: 36, opacity: eyebrowOp,
       }}>
-        Map · Optimize · Build
+        {tr('anim.end.eyebrow')}
       </div>
       <div style={{
         fontFamily: BRAND, fontSize: 168, fontWeight: 800,
         color: PRIMARY, letterSpacing: '-0.04em', lineHeight: 0.92,
         opacity: titleOp, transform: `translateY(${(1 - titleOp) * 24}px)`,
       }}>
-        Ollinlab
+        Ollin<span style={{ color: TEAL }}>lab</span>
       </div>
       <div style={{
         marginTop: 32, fontFamily: SANS, fontSize: 26,
         fontWeight: 400, color: MUTED, opacity: subOp, letterSpacing: '-0.005em',
       }}>
-        From manual to system. Deterministic. Auditable.
+        {tr('anim.end.sub')}
       </div>
     </div>
   );
@@ -925,7 +944,7 @@ function ActEnd() {
 // ═══════════════════════════════════════════════════════════════
 function StepCounter({ t }: { t: number }) {
   const steps = [
-    { label: 'Today', start: 0, end: 8 },
+    { label: 'Diagnose', start: 0, end: 8 },
     { label: 'Map', start: 8, end: 14 },
     { label: 'Optimize', start: 14, end: 20 },
     { label: 'Build', start: 20, end: 28 },
@@ -988,14 +1007,25 @@ function ProgressBar({ t }: { t: number }) {
 export function UseCasesSection() {
   const [time, setTime] = useState(0);
   const [scale, setScale] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
   const [started, setStarted] = useState(false);
+  const [visible, setVisible] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Scale to fit container
+  // Detect mobile on mount
   useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  // Scale to fit container (desktop only)
+  useEffect(() => {
+    if (isMobile) return;
     const el = stageRef.current;
     if (!el) return;
     const measure = () => {
@@ -1006,24 +1036,27 @@ export function UseCasesSection() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [isMobile]);
 
-  // IntersectionObserver to start
+  // IntersectionObserver to start timeline + toggle reveal
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const obs = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setStarted(true); obs.disconnect(); } },
+      ([e]) => {
+        setVisible(e.isIntersecting);
+        if (e.isIntersecting) setStarted(true);
+      },
       { threshold: 0.1 }
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
-  // Animation loop
+  // Animation loop (desktop only)
   useEffect(() => {
-    if (!started) return;
+    if (!started || isMobile) return;
     const step = (ts: number) => {
       if (lastTsRef.current == null) lastTsRef.current = ts;
       const dt = (ts - lastTsRef.current) / 1000;
@@ -1040,16 +1073,53 @@ export function UseCasesSection() {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       lastTsRef.current = null;
     };
-  }, [started]);
+  }, [started, isMobile]);
 
   const ctx = useMemo(() => ({ time, duration: DURATION }), [time]);
 
+  // Mobile: render the dedicated mobile animation via iframe
+  if (isMobile) {
+    return (
+      <section
+        ref={sectionRef}
+        id="use-cases"
+        className="relative overflow-hidden"
+        style={{
+          height: '85vh',
+          background: BG,
+          opacity: visible ? 1 : 0,
+          transform: visible ? 'translateY(0)' : 'translateY(24px)',
+          transition: 'opacity 0.7s cubic-bezier(0.25, 1, 0.5, 1), transform 0.7s cubic-bezier(0.25, 1, 0.5, 1)',
+        }}
+      >
+        <iframe
+          src="/animation-mobile.html"
+          title="What We Do animation"
+          style={{
+            width: '100%',
+            height: '100%',
+            border: 'none',
+            display: 'block',
+            background: BG,
+          }}
+        />
+      </section>
+    );
+  }
+
+  // Desktop: original canvas-based animation
   return (
     <section
       ref={sectionRef}
       id="use-cases"
       className="relative overflow-hidden bg-background"
-      style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, maxHeight: '100vh' }}
+      style={{
+        aspectRatio: `${STAGE_W} / ${STAGE_H * 0.85}`,
+        maxHeight: '100vh',
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateY(0)' : 'translateY(24px)',
+        transition: 'opacity 0.7s cubic-bezier(0.25, 1, 0.5, 1), transform 0.7s cubic-bezier(0.25, 1, 0.5, 1)',
+      }}
     >
       <div
         ref={stageRef}
@@ -1068,11 +1138,6 @@ export function UseCasesSection() {
           overflow: 'hidden',
         }}>
           <TimelineContext.Provider value={ctx}>
-
-
-            <StepCounter t={time} />
-            <ProgressBar t={time} />
-
             <Sprite start={0} end={3}><ActOpen /></Sprite>
             <Sprite start={3} end={8}><ActOverload /></Sprite>
             <Sprite start={8} end={14}><ActMap /></Sprite>
